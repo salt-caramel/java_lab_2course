@@ -3,12 +3,10 @@ package ru.tkachenko.businesslogic.services;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.models.CarSettings;
 import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
-import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.entities.CarPurchaseOrderInStock;
 import ru.tkachenko.businesslogic.services.carfilters.entities.*;
 import ru.tkachenko.businesslogic.services.carfilters.models.FilterContext;
 import ru.tkachenko.businesslogic.services.carfilters.models.FilterNodeLink;
 import ru.tkachenko.businesslogic.services.carfilters.models.InvalidFilterArgumentException;
-import ru.tkachenko.dataaccess.cardealermanagerrepositories.CarDealershipManagerRepository;
 import ru.tkachenko.dataaccess.carrepositories.CarRepository;
 
 import java.util.ArrayList;
@@ -26,7 +24,7 @@ public class CarService {
     }
 
     public Collection<Car> viewCars(){
-        return carRepository.getCars();
+        return carRepository.getValues();
     }
 
     public List<Car> filterCars(CarSettings settingName, ArrayList<String> parameters, List<Car> cars, boolean hasBrand) throws InvalidFilterArgumentException, DomainValidationException {

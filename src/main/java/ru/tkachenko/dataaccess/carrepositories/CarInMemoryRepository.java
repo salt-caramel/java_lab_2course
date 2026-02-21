@@ -12,13 +12,18 @@ public class CarInMemoryRepository implements CarRepository {
     private HashMap<UUID, Car> repository = new HashMap<>();
 
     @Override
-    public Car getCarById(UUID id) {
-        if (!repository.containsKey(id)) throw new MissingDataException("данных по данному автомобилю не найдено");
-        return repository.get(id);
+    public Car getCarById(UUID carId) {
+        if (!repository.containsKey(carId)) throw new MissingDataException("данных по данному автомобилю не найдено");
+        return repository.get(carId);
     }
 
     @Override
-    public Collection<Car> getCars() {
+    public void deleteById(UUID carId) {
+        repository.remove(carId);
+    }
+
+    @Override
+    public Collection<Car> getValues() {
         return repository.values();
     }
 

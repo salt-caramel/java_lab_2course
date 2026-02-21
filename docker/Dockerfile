@@ -4,4 +4,4 @@ COPY . .
 RUN gradle test
 RUN gradle build
 
-CMD ["java",  "-jar", "build/libs/is-tech-1.0-SNAPSHOT.jar"]
+CMD ["java", "-jar", "build/libs/is-tech-1.0-SNAPSHOT.jar"]

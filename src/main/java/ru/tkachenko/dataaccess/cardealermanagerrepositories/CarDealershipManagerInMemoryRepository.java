@@ -23,4 +23,14 @@ public class CarDealershipManagerInMemoryRepository implements CarDealershipMana
         if (!repository.containsKey(id)) throw new MissingDataException("данных по данному менеджеру автосалона не найдено");
         return repository.get(id);
     }
+
+    @Override
+    public void deleteById(UUID managerId) {
+        repository.remove(managerId);
+    }
+
+    @Override
+    public void add(CarDealershipManager manager) {
+        repository.put(manager.getManagerId(), manager);
+    }
 }

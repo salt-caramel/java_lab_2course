@@ -81,7 +81,7 @@ test {
 
 jar {
     manifest {
-        attributes "Main-Class": "ru.tkachenko.App"
+        attributes "Main-Class": "ru.tkachenko.application.App"
     }
 
     from {

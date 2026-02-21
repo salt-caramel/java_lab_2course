@@ -2,24 +2,24 @@ package ru.tkachenko.businesslogic.services;
 
 import ru.tkachenko.businesslogic.domain.cars.entitites.Configuration;
 import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
-import ru.tkachenko.businesslogic.domain.spareparts.entities.SparePart;
-import ru.tkachenko.businesslogic.domain.spareparts.models.SparePartType;
+import ru.tkachenko.businesslogic.domain.details.entities.Detail;
+import ru.tkachenko.businesslogic.domain.details.models.DetailType;
 import ru.tkachenko.dataaccess.carconfigurationrepositories.CarConfigurationRepository;
 import ru.tkachenko.dataaccess.carrepositories.CarRepository;
-import ru.tkachenko.dataaccess.sparepartrepositories.SparePartRepository;
+import ru.tkachenko.dataaccess.detailrepositories.DetailRepository;
 
 import java.util.UUID;
 
 public class ConfigurationService {
     final CarConfigurationRepository carConfigurationRepository;
     final CarRepository carRepository;
-    final SparePartRepository sparePartRepository;
+    final DetailRepository detailRepository;
 
     public ConfigurationService(CarConfigurationRepository carConfigurationRepository, CarRepository carRepository,
-                                 SparePartRepository sparePartRepository){
+                                 DetailRepository detailRepository){
         this.carConfigurationRepository = carConfigurationRepository;
         this.carRepository = carRepository;
-        this.sparePartRepository = sparePartRepository;
+        this.detailRepository = detailRepository;
     }
 
     public Configuration startConfiguration(UUID carInStockId) throws CloneNotSupportedException {
@@ -30,12 +30,12 @@ public class ConfigurationService {
         return newConfiguration;
     }
 
-    public Configuration addSparePartToConfiguration(UUID carInStockId, UUID configurationId, UUID sparePartId) throws DomainValidationException {
-        if (!modelIsCompetableToSparePart(carInStockId, sparePartId)){
+    public Configuration addDetailToConfiguration(UUID carInStockId, UUID configurationId, UUID detailId) throws DomainValidationException {
+        if (!modelIsCompetableToDetail(carInStockId, detailId)){
             String brand = carRepository.getCarById(carInStockId).getBrand();
             String model = carRepository.getCarById(carInStockId).getModel();
-            SparePartType sparePartType = sparePartRepository.getById(sparePartId).getType();
-            switch (sparePartType) {
+            DetailType detailType = detailRepository.getById(detailId).getType();
+            switch (detailType) {
                 case INTERTIOR -> {
                     throw new DomainValidationException("Выбранный интерьер не доступен для модели "+ brand + " " + model);
                 }
@@ -51,30 +51,30 @@ public class ConfigurationService {
             }
         }
         Configuration configuration = carConfigurationRepository.getConfigurationById(configurationId);
-        SparePartType sparePartType = sparePartRepository.getById(sparePartId).getType();
-        switch (sparePartType) {
+        DetailType detailType = detailRepository.getById(detailId).getType();
+        switch (detailType) {
             case INTERTIOR -> {
-                configuration.setInteriorOfTheSalonId(sparePartId);
+                configuration.setInteriorOfTheSalonId(detailId);
             }
             case RUDDER -> {
-                configuration.setRudderId(sparePartId);
+                configuration.setRudderId(detailId);
             }
             case TRANSMISSION -> {
-                configuration.setTransmissionId(sparePartId);
+                configuration.setTransmissionId(detailId);
             }
             case WHEELS -> {
-                configuration.setWheelsId(sparePartId);
+                configuration.setWheelsId(detailId);
             }
         }
         return configuration;
     }
 
-    private Boolean modelIsCompetableToSparePart(UUID carInStockId, UUID sparePartId){
+    private Boolean modelIsCompetableToDetail(UUID carInStockId, UUID detailId){
         String brand = carRepository.getCarById(carInStockId).getBrand();
         String model = carRepository.getCarById(carInStockId).getModel();
-        SparePart sparePart = sparePartRepository.getById(sparePartId);
-        if (!sparePart.getSupportedModels().containsKey(brand)) return false;
-        if (!sparePart.getSupportedModels().get(brand).contains(model)) return false;
+        Detail detail = detailRepository.getById(detailId);
+        if (!detail.getSupportedModels().containsKey(brand)) return false;
+        if (!detail.getSupportedModels().get(brand).contains(model)) return false;
         return true;
     }
 }

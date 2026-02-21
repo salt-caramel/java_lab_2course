@@ -6,6 +6,10 @@ import java.util.Collection;
 import java.util.UUID;
 
 public interface CarDealershipManagerRepository {
-    public Collection<CarDealershipManager> getValues();
-    public CarDealershipManager getValueById(UUID id);
+
+    void add(CarDealershipManager manager);
+    CarDealershipManager getValueById(UUID managerId);
+    void deleteById(UUID managerId);
+    Collection<CarDealershipManager> getValues();
+
 }

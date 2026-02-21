@@ -5,12 +5,11 @@ import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Configuration;
 import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.entities.CarPurchaseOrderWithSpecificConfiguration;
-import ru.tkachenko.businesslogic.domain.spareparts.entities.SparePart;
 import ru.tkachenko.dataaccess.carconfigurationrepositories.CarConfigurationRepository;
 import ru.tkachenko.dataaccess.cardealermanagerrepositories.CarDealershipManagerRepository;
 import ru.tkachenko.dataaccess.carpurchaseorderwithspecificconfiguraitionrepositories.CarPurchaseOrderWithSpecificConfigurationRepository;
 import ru.tkachenko.dataaccess.carrepositories.CarRepository;
-import ru.tkachenko.dataaccess.sparepartrepositories.SparePartRepository;
+import ru.tkachenko.dataaccess.detailrepositories.DetailRepository;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -20,22 +19,22 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
     final CarDealershipManagerRepository carDealershipManagerRepository;
     final CarRepository carRepository;
     final CarConfigurationRepository carConfigurationRepository;
-    final SparePartRepository sparePartRepository;
+    final DetailRepository detailRepository;
 
     public CarPurchaseOrderWithSpecificConfigurationService(CarPurchaseOrderWithSpecificConfigurationRepository carPurchaseOrderWithSpecificConfigurationRepository,
                                                             CarDealershipManagerRepository carDealershipManagerRepository,
                                                             CarRepository carRepository, CarConfigurationRepository carConfigurationRepository,
-                                                            SparePartRepository sparePartRepository){
+                                                            DetailRepository detailRepository){
         this.carPurchaseOrderWithSpecificConfigurationRepository = carPurchaseOrderWithSpecificConfigurationRepository;
         this.carDealershipManagerRepository = carDealershipManagerRepository;
         this.carRepository = carRepository;
         this.carConfigurationRepository = carConfigurationRepository;
-        this.sparePartRepository = sparePartRepository;
+        this.detailRepository = detailRepository;
     }
 
     public CarPurchaseOrderWithSpecificConfiguration AddCarPurchaseWithSpecificConfiguration(UUID clientId, UUID carId, UUID configurationId) throws CloneNotSupportedException, DomainValidationException {
         Car carInStock = carRepository.getCarById(carId);
-        if(carInStock.getConfigurationId() == configurationId) throw new IllegalArgumentException("заявку на автомобиль с кофигурацией нельзя оформлять на автомобиль в наличии");
+//        if(carInStock.getConfigurationId() == configurationId) throw new IllegalArgumentException("заявку на автомобиль с кофигурацией нельзя оформлять на автомобиль в наличии");
         Configuration configuration = carConfigurationRepository.getConfigurationById(configurationId);
         if(configuration.getInteriorOfTheSalonId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Интерьер салона\"");
         if(configuration.getRudderId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Руль\"");
@@ -51,10 +50,10 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
         Iterator<CarDealershipManager> iterator = managers.iterator();
         for (int i = 0; i < index; ++i) iterator.next();
         UUID managerId = iterator.next().getManagerId();
-        double fullPrice = newCar.getPrice()+ Stream.of(sparePartRepository.getById(configuration.getTransmissionId()),
-                sparePartRepository.getById(configuration.getRudderId()),
-                sparePartRepository.getById(configuration.getWheelsId()),
-                sparePartRepository.getById(configuration.getInteriorOfTheSalonId())).mapToDouble(x->x.getPrice()).sum();
+        double fullPrice = newCar.getPrice()+ Stream.of(detailRepository.getById(configuration.getTransmissionId()),
+                detailRepository.getById(configuration.getRudderId()),
+                detailRepository.getById(configuration.getWheelsId()),
+                detailRepository.getById(configuration.getInteriorOfTheSalonId())).mapToDouble(x->x.getPrice()).sum();
         var order = new CarPurchaseOrderWithSpecificConfiguration(clientId, newCar.getCarID(), managerId, fullPrice);
         carPurchaseOrderWithSpecificConfigurationRepository.add(order);
         return order;

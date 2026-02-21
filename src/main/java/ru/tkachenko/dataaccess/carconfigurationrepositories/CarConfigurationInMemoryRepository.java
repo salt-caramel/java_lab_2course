@@ -18,6 +18,11 @@ public class CarConfigurationInMemoryRepository implements CarConfigurationRepos
     }
 
     @Override
+    public void deleteById(UUID configurationId) {
+        repository.remove(configurationId);
+    }
+
+    @Override
     public void add(Configuration configuration) {
         repository.put(configuration.getConfigurationId(), configuration);
     }

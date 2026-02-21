@@ -1,20 +1,20 @@
-package ru.tkachenko.businesslogic.domain.spareparts.entities;
+package ru.tkachenko.businesslogic.domain.details.entities;
 
 import lombok.Getter;
 import lombok.Setter;
-import ru.tkachenko.businesslogic.domain.spareparts.models.SparePartType;
+import ru.tkachenko.businesslogic.domain.details.models.DetailType;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.UUID;
 
-public class SparePart{
+public class Detail {
 
     @Getter
-    private UUID sparePartId;
+    private UUID detailId;
 
     @Getter
-    private SparePartType type;
+    private DetailType type;
 
     @Getter
     @Setter
@@ -27,11 +27,11 @@ public class SparePart{
     @Getter
     private HashMap<String, HashSet<String>> supportedModels;
 
-    public SparePart(SparePartType type, String variant, double price){
+    public Detail(DetailType type, String variant, double price){
         this.variant = variant;
         this.price = price;
         this.type = type;
-        sparePartId = UUID.randomUUID();
+        detailId = UUID.randomUUID();
         supportedModels = new HashMap<String, HashSet<String>>();
     }
 }

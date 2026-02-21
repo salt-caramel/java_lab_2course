@@ -1,11 +1,11 @@
 package ru.tkachenko.businesslogic.domain.systemadministrators;
 
+import lombok.Getter;
+
 import java.util.UUID;
 
 public class SystemAdministrator {
-    private UUID systemAdministratorId;
 
-    public SystemAdministrator(){
-        systemAdministratorId = UUID.randomUUID();
-    }
+    @Getter
+    private UUID systemAdministratorId = UUID.randomUUID();
 }
