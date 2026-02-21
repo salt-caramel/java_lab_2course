@@ -1,0 +1,4 @@
+package ru.tkachenko.dataaccess.requestforatestdriverepositories;
+
+public class RequestForATestDriveInMemoryRepository implements RequestForATestDriveRepository{
+}

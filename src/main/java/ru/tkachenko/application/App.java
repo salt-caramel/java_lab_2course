@@ -1,4 +1,4 @@
-package org.example;
+package ru.tkachenko.application;
 
 public final class App {
     private App() {

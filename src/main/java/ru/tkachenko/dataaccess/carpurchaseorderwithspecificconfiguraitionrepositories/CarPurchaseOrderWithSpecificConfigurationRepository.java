@@ -1,0 +1,7 @@
+package ru.tkachenko.dataaccess.carpurchaseorderwithspecificconfiguraitionrepositories;
+
+import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.entities.CarPurchaseOrderWithSpecificConfiguration;
+
+public interface CarPurchaseOrderWithSpecificConfigurationRepository {
+    CarPurchaseOrderWithSpecificConfiguration add(CarPurchaseOrderWithSpecificConfiguration carOrder);
+}
