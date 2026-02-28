@@ -1,12 +1,14 @@
 package ru.tkachenko.dataaccess.carconfigurationrepositories;
 
-import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Configuration;
 
+import java.util.Collection;
 import java.util.UUID;
 
-public interface CarConfigurationRepository {
+public interface CarConfigurationRepository  {
     void add(Configuration configuration);
-    Configuration getConfigurationById(UUID configurationId);
+    Configuration getById(UUID configurationId);
     void deleteById(UUID configurationId);
+    void update(Configuration newConfiguration);
+    Collection<Configuration> getAll();
 }

@@ -7,7 +7,9 @@ import java.util.UUID;
 
 public interface CarRepository {
     void add(Car car);
-    Car getCarById(UUID carId);
+    Car getById(UUID carId);
     void deleteById(UUID carId);
-    Collection<Car> getValues();
+    Collection<Car> getAll();
+    void update(Car newCar);
+
 }

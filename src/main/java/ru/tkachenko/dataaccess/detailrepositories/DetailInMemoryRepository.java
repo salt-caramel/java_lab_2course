@@ -1,11 +1,10 @@
 package ru.tkachenko.dataaccess.detailrepositories;
 
 import ru.tkachenko.businesslogic.domain.details.entities.Detail;
-import ru.tkachenko.dataaccess.MissingDataException;
+import ru.tkachenko.dataaccess.EntiyNotFoundException;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.UUID;
 
 public class DetailInMemoryRepository implements DetailRepository {
@@ -14,7 +13,7 @@ public class DetailInMemoryRepository implements DetailRepository {
 
     @Override
     public Detail getById(UUID detailId) {
-        if (!repository.containsKey(detailId)) throw new MissingDataException("данных по данной запчасти не найдено");
+        if (!repository.containsKey(detailId)) throw new EntiyNotFoundException("данных по данной детали не найдено");
         return repository.get(detailId);
     }
 
@@ -24,12 +23,20 @@ public class DetailInMemoryRepository implements DetailRepository {
     }
 
     @Override
-    public void add(Detail detail) {
-        repository.put(detail.getDetailId(), detail);
+    public void add(Detail details) {
+        if (details == null) throw new IllegalArgumentException("деталь не может быть полем null");
+        repository.put(details.getDetailId(), details);
     }
 
     @Override
-    public Collection<Detail> getValues() {
+    public Collection<Detail> getAll() {
         return repository.values();
+    }
+
+    @Override
+    public void update(Detail newDetails) {
+        if (newDetails == null) throw new IllegalArgumentException("деталь не может быть полем null");
+        if (!repository.containsKey(newDetails.getDetailId())) new EntiyNotFoundException("данных по данной детали не найдено");
+        repository.put(newDetails.getDetailId(), newDetails);
     }
 }

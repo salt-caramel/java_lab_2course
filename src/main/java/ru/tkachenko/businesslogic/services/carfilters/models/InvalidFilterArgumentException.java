@@ -1,6 +1,6 @@
 package ru.tkachenko.businesslogic.services.carfilters.models;
 
-public class InvalidFilterArgumentException extends Exception  {
+public class InvalidFilterArgumentException extends RuntimeException  {
     public InvalidFilterArgumentException(){
         super("неверные настройки фильтрации");
     }

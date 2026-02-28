@@ -7,5 +7,5 @@ import java.util.UUID;
 public class CarDealershipManager {
 
     @Getter
-    private UUID managerId;
+    private UUID managerId = UUID.randomUUID();
 }

@@ -1,61 +1,60 @@
 package ru.tkachenko.businesslogic.services;
 
+import lombok.AllArgsConstructor;
 import ru.tkachenko.businesslogic.domain.cardealershipmanagers.CarDealershipManager;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
-import ru.tkachenko.businesslogic.domain.cars.entitites.Configuration;
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.cars.models.Price;
+import ru.tkachenko.businesslogic.domain.cars.services.CarBuilder;
+import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.entities.CarPurchaseOrderInStock;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.entities.CarPurchaseOrderWithSpecificConfiguration;
+import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCore;
 import ru.tkachenko.dataaccess.carconfigurationrepositories.CarConfigurationRepository;
 import ru.tkachenko.dataaccess.cardealermanagerrepositories.CarDealershipManagerRepository;
 import ru.tkachenko.dataaccess.carpurchaseorderwithspecificconfiguraitionrepositories.CarPurchaseOrderWithSpecificConfigurationRepository;
 import ru.tkachenko.dataaccess.carrepositories.CarRepository;
+import ru.tkachenko.dataaccess.carsinordersrepositories.CarInOrdersRepository;
 import ru.tkachenko.dataaccess.detailrepositories.DetailRepository;
 
+import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Stream;
 
+@AllArgsConstructor
 public class CarPurchaseOrderWithSpecificConfigurationService {
     final CarPurchaseOrderWithSpecificConfigurationRepository carPurchaseOrderWithSpecificConfigurationRepository;
     final CarDealershipManagerRepository carDealershipManagerRepository;
     final CarRepository carRepository;
+    final CarInOrdersRepository carInOrdersRepository;
     final CarConfigurationRepository carConfigurationRepository;
     final DetailRepository detailRepository;
 
-    public CarPurchaseOrderWithSpecificConfigurationService(CarPurchaseOrderWithSpecificConfigurationRepository carPurchaseOrderWithSpecificConfigurationRepository,
-                                                            CarDealershipManagerRepository carDealershipManagerRepository,
-                                                            CarRepository carRepository, CarConfigurationRepository carConfigurationRepository,
-                                                            DetailRepository detailRepository){
-        this.carPurchaseOrderWithSpecificConfigurationRepository = carPurchaseOrderWithSpecificConfigurationRepository;
-        this.carDealershipManagerRepository = carDealershipManagerRepository;
-        this.carRepository = carRepository;
-        this.carConfigurationRepository = carConfigurationRepository;
-        this.detailRepository = detailRepository;
-    }
+    public CarPurchaseOrderWithSpecificConfiguration AddCarPurchaseWithSpecificConfiguration(UUID clientId, UUID carId, UUID configurationId) {
+        Car carInStock = carRepository.getById(carId);
+        if(carInStock.getConfigurationId() == configurationId) throw new DomainValidationException("заявку на автомобиль с кофигурацией нельзя оформлять на автомобиль в наличии");
 
-    public CarPurchaseOrderWithSpecificConfiguration AddCarPurchaseWithSpecificConfiguration(UUID clientId, UUID carId, UUID configurationId) throws CloneNotSupportedException, DomainValidationException {
-        Car carInStock = carRepository.getCarById(carId);
-//        if(carInStock.getConfigurationId() == configurationId) throw new IllegalArgumentException("заявку на автомобиль с кофигурацией нельзя оформлять на автомобиль в наличии");
-        Configuration configuration = carConfigurationRepository.getConfigurationById(configurationId);
-        if(configuration.getInteriorOfTheSalonId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Интерьер салона\"");
-        if(configuration.getRudderId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Руль\"");
-        if(configuration.getWheelsId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Колёса\"");
-        if(configuration.getTransmissionId() == null) throw new DomainValidationException("отсутствует обязательный узел \"Трансмиссия\"");
+        CarBuilder carBuilder = new CarBuilder(detailRepository, carConfigurationRepository, carInStock);
+        Car newCar = carBuilder.withConfiguration(configurationId).build();
+        carInOrdersRepository.add(newCar);
 
-        Car newCar = carInStock.clone();
-        newCar.setConfigurationId(configurationId);
-        carRepository.add(newCar);
-        Collection<CarDealershipManager> managers = carDealershipManagerRepository.getValues();
+        Collection<CarDealershipManager> managers = carDealershipManagerRepository.getAll();
         Random random = new Random();
         double index = random.nextInt(managers.size());
         Iterator<CarDealershipManager> iterator = managers.iterator();
         for (int i = 0; i < index; ++i) iterator.next();
         UUID managerId = iterator.next().getManagerId();
-        double fullPrice = newCar.getPrice()+ Stream.of(detailRepository.getById(configuration.getTransmissionId()),
-                detailRepository.getById(configuration.getRudderId()),
-                detailRepository.getById(configuration.getWheelsId()),
-                detailRepository.getById(configuration.getInteriorOfTheSalonId())).mapToDouble(x->x.getPrice()).sum();
-        var order = new CarPurchaseOrderWithSpecificConfiguration(clientId, newCar.getCarID(), managerId, fullPrice);
+
+        Price price = new Price(BigDecimal.valueOf(0));
+        price = price.add(newCar.getPrice());
+        for (var detail : carConfigurationRepository.getById(newCar.getConfigurationId()).getDetails().values()){
+            price = price.add(detailRepository.getById(detail).getPrice());
+        }
+
+        var order = new CarPurchaseOrderWithSpecificConfiguration(new CarPurchaseOrderWithSpecificConfigurationCore(clientId, newCar.getCarID(), managerId, price));
         carPurchaseOrderWithSpecificConfigurationRepository.add(order);
         return order;
+    }
+
+    public CarPurchaseOrderWithSpecificConfiguration getCarPurchaseOrderWithSpecificConfiguration(UUID orderId){
+        return carPurchaseOrderWithSpecificConfigurationRepository.getById(orderId);
     }
 }

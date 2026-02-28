@@ -6,8 +6,9 @@ import java.util.Collection;
 import java.util.UUID;
 
 public interface DetailRepository {
-    void add(Detail detail);
+    void add(Detail details);
     Detail getById(UUID detailId);
     void deleteById(UUID detailId);
-    Collection<Detail> getValues();
+    Collection<Detail> getAll();
+    void update(Detail newDetails);
 }

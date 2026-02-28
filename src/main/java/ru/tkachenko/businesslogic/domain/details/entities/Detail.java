@@ -1,37 +1,28 @@
 package ru.tkachenko.businesslogic.domain.details.entities;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import ru.tkachenko.businesslogic.domain.details.models.DetailType;
+import ru.tkachenko.businesslogic.domain.cars.models.Price;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.UUID;
+@Getter
+public abstract class Detail {
 
-public class Detail {
-
-    @Getter
-    private UUID detailId;
-
-    @Getter
-    private DetailType type;
-
-    @Getter
+    protected UUID detailId;
     @Setter
-    private String variant;
-
-    @Getter
+    protected String variant;
     @Setter
-    private double price;
+    protected Price price;
+    protected HashMap<String, HashSet<String>> supportedModels;
 
-    @Getter
-    private HashMap<String, HashSet<String>> supportedModels;
-
-    public Detail(DetailType type, String variant, double price){
+    public Detail(String variant, Price price, HashMap<String, HashSet<String>> supportedModels){
+        detailId = UUID.randomUUID();
         this.variant = variant;
         this.price = price;
-        this.type = type;
-        detailId = UUID.randomUUID();
-        supportedModels = new HashMap<String, HashSet<String>>();
+        this.supportedModels = supportedModels;
     }
+    public abstract Detail clone();
 }

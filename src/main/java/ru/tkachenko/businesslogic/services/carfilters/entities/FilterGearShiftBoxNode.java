@@ -1,6 +1,6 @@
 package ru.tkachenko.businesslogic.services.carfilters.entities;
 
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.services.carfilters.models.FilterContext;
 import ru.tkachenko.businesslogic.services.carfilters.models.FilterNodeLinkBase;
 import ru.tkachenko.businesslogic.services.carfilters.models.InvalidFilterArgumentException;

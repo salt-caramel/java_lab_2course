@@ -5,8 +5,9 @@ import ru.tkachenko.businesslogic.services.carfilters.models.FilterNodeLinkBase;
 import ru.tkachenko.businesslogic.services.carfilters.models.InvalidFilterArgumentException;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.models.CarSettings;
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class FilterPriceFromNode extends FilterNodeLinkBase {
@@ -28,6 +29,6 @@ public class FilterPriceFromNode extends FilterNodeLinkBase {
             throw new DomainValidationException("неправильно введено число");
         }
 
-        return context.cars().stream().filter(x -> x.getPrice() > priceFrom).toList();
+        return context.cars().stream().filter(x -> x.getPrice().getValue().compareTo(new BigDecimal(priceFrom)) == -1).toList();
     }
 }

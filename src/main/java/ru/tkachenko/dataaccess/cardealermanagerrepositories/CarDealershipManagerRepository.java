@@ -8,8 +8,8 @@ import java.util.UUID;
 public interface CarDealershipManagerRepository {
 
     void add(CarDealershipManager manager);
-    CarDealershipManager getValueById(UUID managerId);
+    CarDealershipManager getById(UUID managerId);
     void deleteById(UUID managerId);
-    Collection<CarDealershipManager> getValues();
-
+    Collection<CarDealershipManager> getAll();
+    void update(CarDealershipManager newManager);
 }

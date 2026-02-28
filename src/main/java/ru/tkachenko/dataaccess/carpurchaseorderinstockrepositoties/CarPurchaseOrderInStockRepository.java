@@ -9,5 +9,7 @@ public interface CarPurchaseOrderInStockRepository {
     void add(CarPurchaseOrderInStock order);
     CarPurchaseOrderInStock getById(UUID orderId);
     void deleteById(UUID orderId);
-    Collection<CarPurchaseOrderInStock> getValues();
+    Collection<CarPurchaseOrderInStock> getAll();
+    void update(CarPurchaseOrderInStock newOrder);
+
 }

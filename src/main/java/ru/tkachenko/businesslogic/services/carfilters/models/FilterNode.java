@@ -1,7 +1,7 @@
 package ru.tkachenko.businesslogic.services.carfilters.models;
 
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
 
 import java.util.List;
 

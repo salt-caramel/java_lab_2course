@@ -1,26 +1,27 @@
 package ru.tkachenko.dataaccess.cartottestdriverepositories;
 
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
+import ru.tkachenko.dataaccess.EntiyNotFoundException;
 
-import java.util.HashMap;
-import java.util.UUID;
+import java.util.*;
 
 public class CarToTestDriveInMemoryRepository implements CarToTestDriveRepository{
 
-    private HashMap<UUID, Car> repository = new HashMap<>();
+    private ArrayList<UUID> repository = new ArrayList<>();
+
 
     @Override
-    public void add(Car car) {
-        repository.put(car.getCarID(), car);
+    public void add(UUID carId) {
+        repository.add(carId);
     }
 
     @Override
-    public void deleteById(UUID carId) {
+    public void delete(UUID carId) {
         repository.remove(carId);
     }
 
     @Override
-    public Car getById(UUID carId) {
-        return repository.get(carId);
+    public Collection<UUID> getAll() {
+        return repository;
     }
 }

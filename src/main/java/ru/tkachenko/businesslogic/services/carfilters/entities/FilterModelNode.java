@@ -5,7 +5,7 @@ import ru.tkachenko.businesslogic.services.carfilters.models.FilterNodeLinkBase;
 import ru.tkachenko.businesslogic.services.carfilters.models.InvalidFilterArgumentException;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.models.CarSettings;
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
 
 import java.util.ArrayList;
 import java.util.List;

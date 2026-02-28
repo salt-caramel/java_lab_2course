@@ -2,43 +2,35 @@ package ru.tkachenko.businesslogic.domain.cars.entitites;
 
 import lombok.Getter;
 import lombok.Setter;
-import ru.tkachenko.businesslogic.domain.cars.models.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.DomainValidationException;
+import ru.tkachenko.businesslogic.domain.cars.models.EngineCapacity;
+import ru.tkachenko.businesslogic.domain.cars.models.EnginePower;
+import ru.tkachenko.businesslogic.domain.cars.models.Price;
 
 import java.util.UUID;
 
+@Getter
 public class Car implements Cloneable{
 
-    @Getter
     private UUID carID;
-    @Getter
     @Setter
-    private double price;
-    @Getter
+    private Price price;
     private String brand;
-    @Getter
     private String model;
-    @Getter
     private String bodywork;
-    @Getter
     private String fuelType;
-    @Getter
-    private double enginePower;
-    @Getter
-    private double engineCapacity;
-    @Getter
+    private EnginePower enginePower;
+    private EngineCapacity engineCapacity;
     private String gearShiftBox;
-    @Getter
     private String vehicleDrive;
-    @Getter
     private String color;
 
-    @Getter
-    @Setter
+    private UUID baseConfigurationId;
     private UUID configurationId;
 
-    public Car(double price,  String brand, String model, String bodywork, String fuelType, double enginePower,
-               double engineCapacity, String gearShiftBox, String vehicleDrive, String color, UUID configurationId) throws DomainValidationException {
-        if (price <= 0) throw new DomainValidationException("цена должна быть положительным числом");
+    public Car(Price price, String brand, String model, String bodywork, String fuelType, EnginePower enginePower,
+               EngineCapacity engineCapacity, String gearShiftBox, String vehicleDrive, String color, UUID baseConfigurationId, UUID configurationId)  throws DomainValidationException {
+        if (!price.isPositiveOrZero()) throw new DomainValidationException("цена должна быть положительным числом");
         carID = UUID.randomUUID();
         this.price = price;
         this.brand = brand;
@@ -50,23 +42,27 @@ public class Car implements Cloneable{
         this.gearShiftBox = gearShiftBox;
         this.vehicleDrive = vehicleDrive;
         this.color = color;
+        this.baseConfigurationId = baseConfigurationId;
         this.configurationId = configurationId;
     }
 
+    private Car(){}
+
     @Override
-    public Car clone() throws CloneNotSupportedException {
-        Car cloned = (Car)super.clone();
+    public Car clone(){
+        Car cloned = new Car();
         cloned.carID = UUID.randomUUID();
-        cloned.price = price;
+        cloned.price = price.clone();
         cloned.brand = brand;
         cloned.model = model;
         cloned.bodywork = bodywork;
         cloned.fuelType = fuelType;
-        cloned.enginePower = enginePower;
-        cloned.engineCapacity = engineCapacity;
+        cloned.enginePower = enginePower.clone();
+        cloned.engineCapacity = engineCapacity.clone();
         cloned.gearShiftBox = gearShiftBox;
         cloned.vehicleDrive = vehicleDrive;
         cloned.color = color;
+        cloned.baseConfigurationId = baseConfigurationId;
         cloned.configurationId = configurationId;
         return cloned;
     }

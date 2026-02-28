@@ -2,46 +2,34 @@ package ru.tkachenko.businesslogic.domain.cars.entitites;
 
 import lombok.Getter;
 import lombok.Setter;
+import ru.tkachenko.businesslogic.domain.details.entities.Detail;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.UUID;
 
+@Getter
 public class Configuration implements Cloneable{
 
-    @Getter
-    private UUID configurationId;
+    private UUID configurationId = UUID.randomUUID();
 
-    @Getter
-    @Setter
-    private UUID interiorOfTheSalonId;
+    HashMap<Class<? extends Detail>, UUID> details;
 
-    @Getter
-    @Setter
-    private UUID rudderId;
-
-    @Getter
-    @Setter
-    private UUID transmissionId;
-
-    @Getter
-    @Setter
-    private UUID wheelsId;
-
-    public Configuration(UUID interiorOfTheSalonId, UUID rudderId, UUID transmissionId, UUID wheelsId){
-        this.interiorOfTheSalonId = interiorOfTheSalonId;
-        this.rudderId = rudderId;
-        this.wheelsId = wheelsId;
-        this.transmissionId = transmissionId;
-        configurationId = UUID.randomUUID();
+    public Configuration(HashMap<Class<? extends Detail>, UUID> details){
+        this.details = details;
     }
 
-    @Override
-    public Configuration clone() throws CloneNotSupportedException {
-        Configuration clone = (Configuration) super.clone();
-        configurationId = UUID.randomUUID();
-        clone.interiorOfTheSalonId = interiorOfTheSalonId;
-        clone.rudderId = rudderId;
-        clone.transmissionId = transmissionId;
-        clone.wheelsId = wheelsId;
+    private Configuration(){}
+
+    public Configuration clone(){
+        Configuration clone = new Configuration();
+        clone.details = new HashMap<>();
+        clone.details.putAll(details);
         return clone;
+    }
+
+    public void addDetail(Detail detail){
+        details.put(detail.getClass(), detail.getDetailId());
     }
 }

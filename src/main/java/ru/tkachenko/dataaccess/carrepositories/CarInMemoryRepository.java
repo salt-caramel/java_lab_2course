@@ -1,7 +1,7 @@
 package ru.tkachenko.dataaccess.carrepositories;
 
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
-import ru.tkachenko.dataaccess.MissingDataException;
+import ru.tkachenko.dataaccess.EntiyNotFoundException;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -12,8 +12,8 @@ public class CarInMemoryRepository implements CarRepository {
     private HashMap<UUID, Car> repository = new HashMap<>();
 
     @Override
-    public Car getCarById(UUID carId) {
-        if (!repository.containsKey(carId)) throw new MissingDataException("данных по данному автомобилю не найдено");
+    public Car getById(UUID carId) {
+        if (!repository.containsKey(carId)) throw new EntiyNotFoundException("данных по данному автомобилю не найдено");
         return repository.get(carId);
     }
 
@@ -23,12 +23,20 @@ public class CarInMemoryRepository implements CarRepository {
     }
 
     @Override
-    public Collection<Car> getValues() {
+    public Collection<Car> getAll() {
         return repository.values();
     }
 
     @Override
+    public void update(Car newCar) {
+        if (newCar == null) throw new IllegalArgumentException("машина не может быть полем null");
+        if (!repository.containsKey(newCar.getCarID())) throw new EntiyNotFoundException("данных по данному автомобилю не найдено");
+        repository.put(newCar.getCarID(), newCar);
+    }
+
+    @Override
     public void add(Car car) {
+        if (car == null) throw new IllegalArgumentException("машина не может быть полем null");
         repository.put(car.getCarID(), car);
     }
 }
