@@ -3,7 +3,7 @@ plugins {
     id 'idea'
 }
 
-group = 'org.example'
+group = 'ru.tkachenko'
 version = '1.0-SNAPSHOT'
 
 java {
@@ -23,6 +23,12 @@ dependencies {
     testImplementation 'org.testcontainers:postgresql:1.19.7'
     testImplementation 'org.postgresql:postgresql:42.7.4'
     testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.13'
+
+    compileOnly("org.projectlombok:lombok:1.18.42")
+    annotationProcessor("org.projectlombok:lombok:1.18.42")
+
+    testCompileOnly("org.projectlombok:lombok:1.18.42")
+    testAnnotationProcessor("org.projectlombok:lombok:1.18.42")
 }
 
 configurations {
@@ -72,3 +78,15 @@ test {
         events 'passed', 'skipped', 'failed'
     }
 }
+
+jar {
+    manifest {
+        attributes "Main-Class": "ru.tkachenko.application.App"
+    }
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
+
+
