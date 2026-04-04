@@ -4,17 +4,16 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
-import ru.tkachenko.businesslogic.domain.details.entities.DetailEntity;
 import ru.tkachenko.dataaccess.entities.BaseEntity;
+import ru.tkachenko.dataaccess.entities.details.DetailEntity;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @Getter
 @NoArgsConstructor
-@SuperBuilder
 @Entity(name="configurations")
 @Table(name="configurations")
 @Where(clause = "removed = false")
@@ -28,5 +27,5 @@ public class ConfigurationEntity extends BaseEntity {
             joinColumns={@JoinColumn(name="configuration_id", referencedColumnName = "id")},
             inverseJoinColumns = {@JoinColumn(name="detail_id", referencedColumnName = "id")})
     @MapKeyColumn(name = "details_key")
-    private HashMap<String, DetailEntity> details;
+    private Map<String, DetailEntity> details;
 }

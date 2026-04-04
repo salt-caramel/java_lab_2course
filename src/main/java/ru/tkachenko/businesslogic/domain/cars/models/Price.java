@@ -1,14 +1,16 @@
 package ru.tkachenko.businesslogic.domain.cars.models;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 
 @Getter
+@NoArgsConstructor
 public class Price{
 
-    final private BigDecimal value;
+    private BigDecimal value;
 
     public Price(BigDecimal value){
         this.value = value;

@@ -6,12 +6,8 @@ import org.modelmapper.config.Configuration;
 import org.springframework.stereotype.Component;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 import ru.tkachenko.businesslogic.domain.details.entities.*;
-import ru.tkachenko.businesslogic.domain.details.entities.DetailEntity;
 import ru.tkachenko.businesslogic.domain.details.services.*;
-import ru.tkachenko.dataaccess.entities.details.InteriorEntity;
-import ru.tkachenko.dataaccess.entities.details.RudderEntity;
-import ru.tkachenko.dataaccess.entities.details.TransmissionEntity;
-import ru.tkachenko.dataaccess.entities.details.WheelsEntity;
+import ru.tkachenko.dataaccess.entities.details.*;
 import ru.tkachenko.dto.details.DetailRequestDTO;
 import ru.tkachenko.dto.details.DetailResponseDTO;
 import ru.tkachenko.mapper.MyMappingException;
@@ -27,17 +23,6 @@ public class DetailMapper {
         mapper.getConfiguration()
                 .setFieldMatchingEnabled(true)
                 .setFieldAccessLevel(Configuration.AccessLevel.PRIVATE);
-        TypeMap<Detail, DetailResponseDTO> propertyMapper =
-                mapper.emptyTypeMap(Detail.class, DetailResponseDTO.class);
-        propertyMapper.addMappings(
-                mapper->{
-                    mapper.map(src->src.getPrice().getValue(), DetailResponseDTO::setPrice);
-                    mapper.using( new ConverterFromDetailClassToString())
-                            .map(src->src, DetailResponseDTO::setDiscriminatorValue);
-                }
-        );
-
-        propertyMapper.implicitMappings();
     }
 
     public Detail toDomain(DetailRequestDTO requestDTO){
@@ -83,6 +68,14 @@ public class DetailMapper {
     }
 
     public DetailResponseDTO toResponse(Detail detail){
-        return mapper.map(detail, DetailResponseDTO.class);
+        DetailResponseDTO dto = DetailResponseDTO
+                .builder()
+                .id(detail.getId())
+                .variant(detail.getVariant())
+                .price(detail.getPrice().getValue())
+                .discriminatorValue(detail.getClass().getSimpleName())
+                .supportedModels(detail.getSupportedModels())
+                .build();
+        return dto;
     }
 }

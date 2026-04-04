@@ -11,7 +11,6 @@ import ru.tkachenko.dataaccess.entities.BaseEntity;
 
 
 @Getter
-@SuperBuilder
 @NoArgsConstructor
 @Entity(name="warehouse_administrator")
 @Table(name="warehouse_administrator")

@@ -18,7 +18,6 @@ import ru.tkachenko.dataaccess.entities.configuration.ConfigurationEntity;
 
 
 @Getter
-@SuperBuilder
 @NoArgsConstructor
 @Entity(name="cars_in_orders")
 @Table(name="cars_in_orders")

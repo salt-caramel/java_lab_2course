@@ -1,5 +1,6 @@
 package ru.tkachenko.dto.details;
 
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +10,7 @@ import java.util.HashSet;
 import java.util.UUID;
 
 @Getter
+@Builder
 public class DetailResponseDTO {
     private UUID id;
     private String variant;

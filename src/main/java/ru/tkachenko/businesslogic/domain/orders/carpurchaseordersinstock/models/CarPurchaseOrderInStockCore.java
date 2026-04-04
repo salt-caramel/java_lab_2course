@@ -1,9 +1,6 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.cardealershipmanagers.entities.CarDealershipManager;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
@@ -15,6 +12,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class CarPurchaseOrderInStockCore{
 
     private UUID id;

@@ -37,9 +37,9 @@ public class CarMapper {
         TypeMap<Car, CarInStockEntity> propertyMapper1 = carMapper.emptyTypeMap(Car.class, CarInStockEntity.class);
 
         propertyMapper1.addMappings(carMapper->{
-            carMapper.map(src->{return new PriceEntity(src.getPrice().getValue());}, CarInStockEntity::setPrice);
-            carMapper.map(src->{return new EnginePowerEntity(src.getEnginePower().getValue());}, CarInStockEntity::setEnginePower);
-            carMapper.map(src->{return new EngineCapacityEntity(src.getEngineCapacity().getValue());}, CarInStockEntity::setEngineCapacity);
+            carMapper.map(src->new PriceEntity(src.getPrice().getValue()), CarInStockEntity::setPrice);
+            carMapper.map(src-> new EnginePowerEntity(src.getEnginePower().getValue()), CarInStockEntity::setEnginePower);
+            carMapper.map(src-> new EngineCapacityEntity(src.getEngineCapacity().getValue()), CarInStockEntity::setEngineCapacity);
             carMapper.using(configurationFromDomainToEntity).map(Car::getBaseConfiguration, CarInStockEntity::setBaseConfiguration);
             carMapper.using(configurationFromDomainToEntity).map(Car::getConfiguration, CarInStockEntity::setConfiguration);
         });
@@ -74,7 +74,11 @@ public class CarMapper {
 
 
     public CarInStockEntity toCarInStock(Car car){
-        return carMapper.map(car, CarInStockEntity.class);
+        CarInStockEntity result = carMapper.map(car, CarInStockEntity.class);
+        result.setPrice(new PriceEntity(car.getPrice().getValue()));
+        result.setEnginePower(new EnginePowerEntity(car.getEnginePower().getValue()));
+        result.setEngineCapacity(new EngineCapacityEntity(car.getEngineCapacity().getValue()));
+        return result;
     }
 
     public CarInOrderEntity toCarInOrder(Car car){
@@ -82,7 +86,7 @@ public class CarMapper {
     }
 
     public Car toDomain(CarInStockEntity carInStockEntity){
-        return Car.builder()
+        Car car = Car.builder()
                 .price(new Price(carInStockEntity.getPrice().getValue()))
                 .brand(carInStockEntity.getBrand())
                 .model(carInStockEntity.getModel())
@@ -96,10 +100,12 @@ public class CarMapper {
                 .otherBaseConfiguration(configurationMapper.toDomain(carInStockEntity.getBaseConfiguration()))
                 .otherConfiguration(configurationMapper.toDomain(carInStockEntity.getConfiguration()))
                 .build();
+        car.setId(carInStockEntity.getId());
+        return car;
     }
 
     public Car toDomain(CarInOrderEntity carInOrderEntity){
-        return Car.builder()
+        Car car = Car.builder()
                 .price(new Price(carInOrderEntity.getPrice().getValue()))
                 .brand(carInOrderEntity.getBrand())
                 .model(carInOrderEntity.getModel())
@@ -113,6 +119,8 @@ public class CarMapper {
                 .otherBaseConfiguration(configurationMapper.toDomain(carInOrderEntity.getBaseConfiguration()))
                 .otherConfiguration(configurationMapper.toDomain(carInOrderEntity.getConfiguration()))
                 .build();
+        car.setId(carInOrderEntity.getId());
+        return car;
     }
 
     public CarResponseDTO toResponse(Car car){

@@ -11,9 +11,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Getter
-@SuperBuilder
 @NoArgsConstructor
 @MappedSuperclass
+@SuperBuilder
 public abstract class BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

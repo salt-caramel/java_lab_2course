@@ -4,13 +4,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 import ru.tkachenko.dataaccess.entities.BaseEntity;
 
 @Getter
-@SuperBuilder
 @NoArgsConstructor
 @Entity(name="system_administrator")
 @Table(name="system_administrator")

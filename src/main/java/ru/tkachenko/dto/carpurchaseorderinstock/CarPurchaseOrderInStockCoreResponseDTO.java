@@ -1,5 +1,6 @@
 package ru.tkachenko.dto.carpurchaseorderinstock;
 
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import ru.tkachenko.dataaccess.entities.carpurchaseorderinstock.OrderInStockStatesEnum;
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 @Setter
 @Getter
+@Builder
 public class CarPurchaseOrderInStockCoreResponseDTO {
     private UUID id;
     private UUID clientId;

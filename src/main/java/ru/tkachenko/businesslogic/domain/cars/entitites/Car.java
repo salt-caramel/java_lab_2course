@@ -1,8 +1,6 @@
 package ru.tkachenko.businesslogic.domain.cars.entitites;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NonNull;
+import lombok.*;
 import ru.tkachenko.businesslogic.domain.IncompatibleComponentException;
 import ru.tkachenko.businesslogic.domain.configurations.entities.CarConfiguration;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
@@ -16,8 +14,10 @@ import java.util.Map;
 import java.util.UUID;
 
 @Getter
+@NoArgsConstructor
 public class Car {
 
+    @Setter
     private UUID id;
     @NonNull
     private Price price;

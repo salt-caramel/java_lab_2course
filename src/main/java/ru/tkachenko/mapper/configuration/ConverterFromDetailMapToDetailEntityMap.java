@@ -4,13 +4,14 @@ import org.modelmapper.AbstractConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ru.tkachenko.businesslogic.domain.details.entities.Detail;
-import ru.tkachenko.businesslogic.domain.details.entities.DetailEntity;
+import ru.tkachenko.dataaccess.entities.details.DetailEntity;
 import ru.tkachenko.mapper.detail.DetailMapper;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @Component
-public class ConverterFromDetailMapToDetailEntityMap extends AbstractConverter<HashMap<Class<? extends Detail>, Detail>, HashMap<String, DetailEntity>> {
+public class ConverterFromDetailMapToDetailEntityMap extends AbstractConverter<Map<Class<? extends Detail>, Detail>, Map<String, DetailEntity>> {
     final private DetailMapper detailMapper;
 
     @Autowired
@@ -19,7 +20,7 @@ public class ConverterFromDetailMapToDetailEntityMap extends AbstractConverter<H
     }
 
     @Override
-    protected HashMap<String, DetailEntity> convert(HashMap<Class<? extends Detail>, Detail> source) {
+    protected Map<String, DetailEntity> convert(Map<Class<? extends Detail>, Detail> source) {
         HashMap<String, DetailEntity> result = new HashMap<>();
         for (Detail detail : source.values()){
             DetailEntity detailEntity = detailMapper.toEntity(detail);

@@ -5,9 +5,11 @@ import lombok.Setter;
 import ru.tkachenko.dto.configuration.ConfigurationResponseDTO;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Getter
 public class CarResponseDTO {
+    private UUID id;
     @Setter
     private BigDecimal price;
     private String brand;

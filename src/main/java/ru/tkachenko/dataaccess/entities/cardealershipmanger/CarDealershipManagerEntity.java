@@ -10,7 +10,6 @@ import org.hibernate.annotations.Where;
 import ru.tkachenko.dataaccess.entities.BaseEntity;
 
 @Getter
-@SuperBuilder
 @NoArgsConstructor
 @Entity(name="car_dealership_managers")
 @Table(name="car_dealership_managers")

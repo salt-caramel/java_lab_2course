@@ -6,7 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.tkachenko.businesslogic.domain.details.entities.Detail;
-import ru.tkachenko.businesslogic.domain.details.entities.DetailEntity;
+import ru.tkachenko.dataaccess.entities.details.DetailEntity;
 import ru.tkachenko.dataaccess.repositories.EntityNotFoundException;
 import ru.tkachenko.dataaccess.repositories.detailrepositories.DetailJpaRepository;
 import ru.tkachenko.dto.details.DetailRequestDTO;
