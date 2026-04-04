@@ -10,6 +10,6 @@ import java.util.HashSet;
 public class WheelsFactory implements DetailFactory{
     @Override
     public Detail create(String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
-        return new Wheels(variant, price, supportedModels);
+        return new Wheels(null, variant, price, supportedModels);
     }
 }

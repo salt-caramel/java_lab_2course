@@ -1,18 +1,23 @@
 package ru.tkachenko.businesslogic.domain.details.entities;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.UUID;
 
 public class Interior extends Detail{
-    public Interior(String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
-        super(variant, price, supportedModels);
+
+    public Interior(UUID id, String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
+        super(id, variant, price, supportedModels);
     }
 
     @Override
-    public Detail clone() {
+    public Interior clone() {
         HashMap<String, HashSet<String>> newModels = new HashMap<>();
         for (Map.Entry<String, HashSet<String>> i: supportedModels.entrySet()){
             HashSet<String> newValue = new HashSet<>();
@@ -21,6 +26,6 @@ public class Interior extends Detail{
             }
             newModels.put(i.getKey(), newValue);
         }
-        return new Interior(variant, price.clone(), newModels);
+        return new Interior(id, variant, new Price(price.getValue()), newModels);
     }
 }

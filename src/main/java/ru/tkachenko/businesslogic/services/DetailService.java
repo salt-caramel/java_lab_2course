@@ -1,51 +1,65 @@
 package ru.tkachenko.businesslogic.services;
 
-import lombok.AllArgsConstructor;
-import ru.tkachenko.businesslogic.domain.cars.models.Price;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import ru.tkachenko.businesslogic.domain.details.entities.Detail;
-import ru.tkachenko.businesslogic.domain.details.services.*;
-import ru.tkachenko.dataaccess.detailrepositories.DetailRepository;
+import ru.tkachenko.businesslogic.domain.details.entities.DetailEntity;
+import ru.tkachenko.dataaccess.repositories.EntityNotFoundException;
+import ru.tkachenko.dataaccess.repositories.detailrepositories.DetailJpaRepository;
+import ru.tkachenko.dto.details.DetailRequestDTO;
+import ru.tkachenko.dto.details.DetailResponseDTO;
+import ru.tkachenko.mapper.detail.DetailMapper;
 
-import java.math.BigDecimal;
 import java.util.*;
 
-@AllArgsConstructor
+@Service
+@Transactional
 public class DetailService {
-    final DetailRepository detailRepository;
+    final private DetailJpaRepository repository;
+    final private DetailMapper mapper;
 
-    public void AddCompetableModel(UUID detailId, String brand, String model){
-        Detail detail = detailRepository.getById(detailId);
+    @Autowired
+    public DetailService(DetailJpaRepository repository, DetailMapper mapper){
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+    public DetailResponseDTO addCompetableModel(UUID detailId, String brand, String model){
+        DetailEntity entity = repository.findById(detailId).orElseThrow(() -> new EntityNotFoundException("нет детали с таким айди"));
+        Detail detail = mapper.toDomain(entity);
         if (!detail.getSupportedModels().containsKey(brand)){
             detail.getSupportedModels().put(brand, new HashSet<String>());
         }
         detail.getSupportedModels().get(brand).add(model);
+        entity = mapper.toEntity(detail);
+        entity = repository.save(entity);
+        detail = mapper.toDomain(entity);
+        return mapper.toResponse(detail);
     }
 
-    public Detail addDetail(String detailType, String variant, String price, ArrayList<Map.Entry<String, String>> carModels){
-        DetailBuilder detailBuilder;
-        if(detailType == "Interior"){
-            detailBuilder = new DetailBuilder(new InteriorFactory());
-        }else if(detailType == "Rudder"){
-            detailBuilder = new DetailBuilder(new RudderFactory());
-        }else if(detailType == "Transmission"){
-            detailBuilder = new DetailBuilder(new TransmissionFactory());
-        }else if(detailType == "Wheels") {
-            detailBuilder = new DetailBuilder(new WheelsFactory());
-        }else{throw new IllegalArgumentException("такого типа узла нет");}
-
-        Detail detail = detailBuilder.withVariant(variant)
-                .withPrice(new Price(new BigDecimal(price)))
-                .withModels(carModels)
-                .build();
-        detailRepository.add(detail);
-        return detail;
+    public DetailResponseDTO add(DetailRequestDTO detailRequestDTO){
+        Detail detail = mapper.toDomain(detailRequestDTO);
+        DetailEntity entity = mapper.toEntity(detail);
+        entity = repository.save(entity);
+        detail = mapper.toDomain(entity);
+        return mapper.toResponse(detail);
     }
 
-    public Collection<Detail> viewDetails(){
-        return detailRepository.getAll();
+    public Page<DetailResponseDTO> viewDetails(Pageable pageable){
+        return repository.findAll(pageable).map(mapper::toDomain).map(mapper::toResponse);
     }
 
-    public Detail viewDetail(UUID carId){
-        return detailRepository.getById(carId);
+    public DetailResponseDTO viewDetail(UUID carId){
+        DetailEntity detailEntity = repository.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("детали с таким айди не найдено"));
+        Detail detail = mapper.toDomain(detailEntity);
+        return mapper.toResponse(detail);
+    }
+
+    public void deleteDetail(UUID id){
+        repository.deleteById(id);
     }
 }

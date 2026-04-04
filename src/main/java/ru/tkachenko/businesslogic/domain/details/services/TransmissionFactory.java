@@ -10,6 +10,6 @@ import java.util.HashSet;
 public class TransmissionFactory implements DetailFactory{
     @Override
     public Detail create(String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
-        return new Transmission(variant, price, supportedModels);
+        return new Transmission(null, variant, price, supportedModels);
     }
 }

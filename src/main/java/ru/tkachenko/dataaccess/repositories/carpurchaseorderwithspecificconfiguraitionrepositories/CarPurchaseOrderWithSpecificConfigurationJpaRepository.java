@@ -1,0 +1,11 @@
+package ru.tkachenko.dataaccess.repositories.carpurchaseorderwithspecificconfiguraitionrepositories;
+
+import org.springframework.stereotype.Repository;
+import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationCoreEntity;
+import ru.tkachenko.dataaccess.repositories.BaseJpaEntityRepository;
+
+import java.util.UUID;
+
+@Repository
+public interface CarPurchaseOrderWithSpecificConfigurationJpaRepository extends BaseJpaEntityRepository<CarPurchaseOrderWithSpecificConfigurationCoreEntity, UUID> {
+}

@@ -1,18 +1,21 @@
 package ru.tkachenko.businesslogic.domain.details.entities;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.UUID;
 
 public class Rudder extends Detail{
-    public Rudder(String variant, Price price, HashMap<String, HashSet<String>> supportedModels ) {
-        super(variant, price, supportedModels);
+    public Rudder(UUID id, String variant, Price price, HashMap<String, HashSet<String>> supportedModels ) {
+        super(id, variant, price, supportedModels);
     }
 
     @Override
-    public Detail clone() {
+    public Rudder clone() {
         HashMap<String, HashSet<String>> newModels = new HashMap<>();
         for (Map.Entry<String, HashSet<String>> i: supportedModels.entrySet()){
             HashSet<String> newValue = new HashSet<>();
@@ -21,6 +24,6 @@ public class Rudder extends Detail{
             }
             newModels.put(i.getKey(), newValue);
         }
-        return new Rudder(variant, price.clone(), newModels);
+        return new Rudder(id, variant, new Price(price.getValue()), newModels);
     }
 }

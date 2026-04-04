@@ -1,7 +1,12 @@
-FROM gradle:8-jdk21
+FROM gradle:8-jdk21 AS build
 WORKDIR /app
 COPY . .
-RUN gradle test
-RUN gradle build
+RUN gradle --stacktrace bootJar
 
-CMD ["java", "-jar", "build/libs/is-tech-1.0-SNAPSHOT.jar"]
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
+
+COPY --from=build /app/build/libs/*.jar /app/app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

@@ -4,16 +4,18 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 
-public class Price implements Cloneable{
-    @Getter
-    private BigDecimal value;
+
+@Getter
+public class Price{
+
+    final private BigDecimal value;
 
     public Price(BigDecimal value){
         this.value = value;
     }
 
     public Price add(Price anotherPrice){
-        return new Price(this.value.add(value));
+        return new Price(this.value.add(anotherPrice.getValue()));
     }
 
     public boolean isPositiveOrZero(){
@@ -23,7 +25,4 @@ public class Price implements Cloneable{
         return true;
     }
 
-    public Price clone(){
-        return new Price(value);
-    }
 }

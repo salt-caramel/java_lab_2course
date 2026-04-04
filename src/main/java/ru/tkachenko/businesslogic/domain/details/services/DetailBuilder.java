@@ -1,5 +1,6 @@
 package ru.tkachenko.businesslogic.domain.details.services;
 
+import org.springframework.stereotype.Component;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 import ru.tkachenko.businesslogic.domain.details.entities.Detail;
@@ -28,7 +29,7 @@ public class DetailBuilder {
         return this;
     }
 
-    public  DetailBuilder withModel(String brand, String model){
+    public DetailBuilder withModel(String brand, String model){
         if(!supportedModels.containsKey(brand)){
             supportedModels.put(brand, new HashSet<String>());
         }
@@ -36,7 +37,7 @@ public class DetailBuilder {
         return this;
     }
 
-    public  DetailBuilder withModels(ArrayList<Map.Entry<String, String>> carModels){
+    public DetailBuilder withModels(ArrayList<Map.Entry<String, String>> carModels){
         for (var i : carModels){
             if(!supportedModels.containsKey(i.getKey())){
                 supportedModels.put(i.getKey(), new HashSet<String>());

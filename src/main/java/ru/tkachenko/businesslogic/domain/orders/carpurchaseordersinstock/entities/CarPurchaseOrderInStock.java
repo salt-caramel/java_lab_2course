@@ -2,7 +2,6 @@ package ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.entiti
 
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.CarPurchaseOrderInStockCore;
 
-import java.util.UUID;
 
 public class CarPurchaseOrderInStock {
     private CarPurchaseOrderInStockCore orderInStock;
@@ -28,32 +27,6 @@ public class CarPurchaseOrderInStock {
     }
     public boolean tryCancel(){
         return orderInStock.state.tryCancel(orderInStock);
-    }
-
-    public UUID getOrderInStockId(){
-        return orderInStock.getOrderInStockId();
-    }
-
-    public UUID getClientId(){
-        return orderInStock.getClientId();
-    }
-
-    public UUID getManagerId(){
-        return orderInStock.getManagerId();
-    }
-    public UUID getCarId(){
-        return orderInStock.getCarId();
-    }
-
-    public void setClientId(UUID id){
-        orderInStock.setClientId(id);
-    }
-
-    public void setManagerId(UUID id){
-        orderInStock.setManagerId(id);
-    }
-    public void setCarId(UUID id){
-        orderInStock.setCarId(id);
     }
 
 }

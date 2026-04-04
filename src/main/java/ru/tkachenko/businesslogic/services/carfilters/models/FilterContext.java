@@ -1,9 +1,16 @@
 package ru.tkachenko.businesslogic.services.carfilters.models;
 
-import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
-import ru.tkachenko.businesslogic.domain.cars.models.CarSettings;
+import java.math.BigDecimal;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public record FilterContext(CarSettings settingName, ArrayList<String> parameters, List<Car> cars, boolean hasBrand) {}
+public record FilterContext(BigDecimal priceFrom,
+                            BigDecimal priceTo,
+                            String brand,
+                            String model,
+                            String bodywork,
+                            String fuelType,
+                            double enginePower,
+                            double engineCapacity,
+                            String gearShiftBox,
+                            String vehicleDriver,
+                            String color,
+                            String detailVariant) {}
