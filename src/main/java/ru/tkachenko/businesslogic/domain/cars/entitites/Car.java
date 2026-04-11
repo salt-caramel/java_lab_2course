@@ -1,19 +1,25 @@
 package ru.tkachenko.businesslogic.domain.cars.entitites;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
+import ru.tkachenko.businesslogic.domain.IncompatibleComponentException;
+import ru.tkachenko.businesslogic.domain.configurations.entities.CarConfiguration;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.cars.models.EngineCapacity;
 import ru.tkachenko.businesslogic.domain.cars.models.EnginePower;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
+import ru.tkachenko.businesslogic.domain.details.entities.Detail;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Getter
-public class Car implements Cloneable{
+@NoArgsConstructor
+public class Car {
 
-    private UUID carID;
     @Setter
+    private UUID id;
+    @NonNull
     private Price price;
     private String brand;
     private String model;
@@ -24,14 +30,15 @@ public class Car implements Cloneable{
     private String gearShiftBox;
     private String vehicleDrive;
     private String color;
+    @NonNull
+    private CarConfiguration baseConfiguration;
+    @NonNull
+    private CarConfiguration configuration;
 
-    private UUID baseConfigurationId;
-    private UUID configurationId;
-
-    public Car(Price price, String brand, String model, String bodywork, String fuelType, EnginePower enginePower,
-               EngineCapacity engineCapacity, String gearShiftBox, String vehicleDrive, String color, UUID baseConfigurationId, UUID configurationId)  throws DomainValidationException {
+    @Builder
+    public Car(@NonNull Price price, String brand, String model, String bodywork, String fuelType, EnginePower enginePower,
+                   EngineCapacity engineCapacity, String gearShiftBox, String vehicleDrive, String color,@NonNull CarConfiguration otherBaseConfiguration, @NonNull CarConfiguration otherConfiguration) {
         if (!price.isPositiveOrZero()) throw new DomainValidationException("цена должна быть положительным числом");
-        carID = UUID.randomUUID();
         this.price = price;
         this.brand = brand;
         this.model = model;
@@ -42,29 +49,38 @@ public class Car implements Cloneable{
         this.gearShiftBox = gearShiftBox;
         this.vehicleDrive = vehicleDrive;
         this.color = color;
-        this.baseConfigurationId = baseConfigurationId;
-        this.configurationId = configurationId;
+
+        checkConfiguration(otherBaseConfiguration);
+        this.baseConfiguration = otherBaseConfiguration;
+
+        if(!(baseConfiguration.getId() == otherConfiguration.getId())) {
+
+            checkConfiguration(otherConfiguration);
+
+            if (otherConfiguration.getDetails().size() > baseConfiguration.getDetails().size()){
+                throw new DomainValidationException("Данная конфигурация имеет детали, которые не поддерживает данная машина");
+            }
+            for(var type : baseConfiguration.getDetails().keySet()){
+                if (!otherConfiguration.getDetails().containsKey(type)){
+                    throw new DomainValidationException("отсутсвует обязательный узел " + type);
+                }
+            }
+        }
+        this.configuration = otherConfiguration;
     }
 
-    private Car(){}
-
-    @Override
-    public Car clone(){
-        Car cloned = new Car();
-        cloned.carID = UUID.randomUUID();
-        cloned.price = price.clone();
-        cloned.brand = brand;
-        cloned.model = model;
-        cloned.bodywork = bodywork;
-        cloned.fuelType = fuelType;
-        cloned.enginePower = enginePower.clone();
-        cloned.engineCapacity = engineCapacity.clone();
-        cloned.gearShiftBox = gearShiftBox;
-        cloned.vehicleDrive = vehicleDrive;
-        cloned.color = color;
-        cloned.baseConfigurationId = baseConfigurationId;
-        cloned.configurationId = configurationId;
-        return cloned;
+    private void checkConfiguration(CarConfiguration configuration){
+        if(brand == null || model == null){throw new DomainValidationException("без знания бренда или модели автомобиля нельзя назначить конфигурацию");}
+        HashMap<Class<? extends Detail>, Detail> details = configuration.getDetails();
+        for(Map.Entry<Class<? extends Detail>, Detail> pair: details.entrySet()){
+            Detail detail = pair.getValue();
+            if(!detail.getSupportedModels().containsKey(brand)){
+                throw new IncompatibleComponentException("деталь " + detail.getVariant() +  " не совместима с брендом " + brand);
+            }
+            if(!detail.getSupportedModels().get(brand).contains(model)){
+                throw new IncompatibleComponentException("деталь " + detail.getVariant() +  " не совместима с моделью " + brand + " " + model);
+            }
+        }
     }
 
 }

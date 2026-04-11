@@ -1,7 +1,8 @@
 package ru.tkachenko.businesslogic.domain.details.entities;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import lombok.NoArgsConstructor;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 
 import java.util.HashMap;
@@ -9,14 +10,15 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 
+@NoArgsConstructor
 public class Wheels extends Detail{
 
-    public Wheels(String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
-        super(variant, price, supportedModels);
+    public Wheels(UUID id, String variant, Price price, HashMap<String, HashSet<String>> supportedModels) {
+        super(id, variant, price, supportedModels);
     }
 
     @Override
-    public Detail clone() {
+    public Wheels clone() {
         HashMap<String, HashSet<String>> newModels = new HashMap<>();
         for (Map.Entry<String, HashSet<String>> i: supportedModels.entrySet()){
             HashSet<String> newValue = new HashSet<>();
@@ -25,6 +27,6 @@ public class Wheels extends Detail{
             }
             newModels.put(i.getKey(), newValue);
         }
-        return new Wheels(variant, price.clone(), newModels);
+        return new Wheels(id, variant, new Price(price.getValue()), newModels);
     }
 }

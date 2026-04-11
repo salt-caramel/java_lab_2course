@@ -1,12 +1,12 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates;
 
-import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.orderinstockstates.CanceledOrderInStockState;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCore;
+import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.OrderWithSpecificConfigurationStateEnum;
 
 public class PlacedOrderWithSpecificConfigurationState implements OrderWithSpecificConfigurationState{
     @Override
     public boolean tryApproveByWarehouse(CarPurchaseOrderWithSpecificConfigurationCore orderWithSpecificConfiguration) {
-        orderWithSpecificConfiguration.setState(new WarehouseApproveOrderWithSpecificConfigurationState());
+        orderWithSpecificConfiguration.state = new WarehouseApproveOrderWithSpecificConfigurationState();
         return true;
     }
 
@@ -37,7 +37,7 @@ public class PlacedOrderWithSpecificConfigurationState implements OrderWithSpeci
 
     @Override
     public boolean tryCancel(CarPurchaseOrderWithSpecificConfigurationCore orderWithSpecificConfiguration) {
-        orderWithSpecificConfiguration.setState(new CanceledOrderWithSpecificConfigurationState());
+        orderWithSpecificConfiguration.state = new CanceledOrderWithSpecificConfigurationState();
         return true;
     }
 }

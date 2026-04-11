@@ -1,11 +1,15 @@
 package ru.tkachenko.businesslogic.domain.cars.models;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-public class Price implements Cloneable{
-    @Getter
+
+@Getter
+@NoArgsConstructor
+public class Price{
+
     private BigDecimal value;
 
     public Price(BigDecimal value){
@@ -13,7 +17,7 @@ public class Price implements Cloneable{
     }
 
     public Price add(Price anotherPrice){
-        return new Price(this.value.add(value));
+        return new Price(this.value.add(anotherPrice.getValue()));
     }
 
     public boolean isPositiveOrZero(){
@@ -23,7 +27,4 @@ public class Price implements Cloneable{
         return true;
     }
 
-    public Price clone(){
-        return new Price(value);
-    }
 }

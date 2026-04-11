@@ -1,16 +1,15 @@
 package ru.tkachenko.businesslogic.domain.cars.models;
 
-import lombok.SneakyThrows;
+import lombok.Getter;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 
-public class EngineCapacity implements Cloneable{
+@Getter
+public class EngineCapacity{
+
     private double value;
-    public EngineCapacity(double value) throws DomainValidationException {
+    public EngineCapacity(double value) {
         if (value <= 0){throw new DomainValidationException("Значение объёма двигателя должно быть положительным");}
         this.value = value;
     }
 
-    public EngineCapacity clone() {
-        return new EngineCapacity(value);
-    }
 }

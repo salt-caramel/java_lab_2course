@@ -1,6 +1,7 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.orderinstockstates;
 
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.CarPurchaseOrderInStockCore;
+import ru.tkachenko.dataaccess.entities.carpurchaseorderinstock.OrderInStockStatesEnum;
 
 public class ManageApprovedOrderInStockState implements OrderInStockState {
     @Override
@@ -10,7 +11,7 @@ public class ManageApprovedOrderInStockState implements OrderInStockState {
 
     @Override
     public boolean tryAwaitPayment(CarPurchaseOrderInStockCore orderInStock) {
-        orderInStock.setState(new AwaytingPaymentOrderInStockState());
+        orderInStock.state = new AwaytingPaymentOrderInStockState();
         return true;
     }
 
@@ -31,7 +32,7 @@ public class ManageApprovedOrderInStockState implements OrderInStockState {
 
     @Override
     public boolean tryCancel(CarPurchaseOrderInStockCore orderInStock) {
-        orderInStock.setState(new CanceledOrderInStockState());
+        orderInStock.state = new CanceledOrderInStockState();
         return true;
     }
 }

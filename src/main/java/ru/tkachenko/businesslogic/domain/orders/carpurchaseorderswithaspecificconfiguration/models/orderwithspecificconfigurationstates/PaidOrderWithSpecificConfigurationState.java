@@ -1,6 +1,7 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates;
 
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCore;
+import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.OrderWithSpecificConfigurationStateEnum;
 
 public class PaidOrderWithSpecificConfigurationState implements OrderWithSpecificConfigurationState{
     @Override
@@ -20,7 +21,7 @@ public class PaidOrderWithSpecificConfigurationState implements OrderWithSpecifi
 
     @Override
     public boolean tryAwaitDelivery(CarPurchaseOrderWithSpecificConfigurationCore orderWithSpecificConfiguration) {
-        orderWithSpecificConfiguration.setState(new AwaytingDeliveryOrderWithSpecificConfigurationState());
+        orderWithSpecificConfiguration.state = new AwaytingDeliveryOrderWithSpecificConfigurationState();
         return true;
     }
 
