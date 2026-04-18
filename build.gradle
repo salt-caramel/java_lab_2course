@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'idea'
-    id("org.springframework.boot") version "3.5.11"
+    id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -19,47 +19,21 @@ repositories {
 }
 
 dependencies {
-//    testImplementation platform('org.junit:junit-bom:5.10.0')
-//    testImplementation 'org.junit.jupiter:junit-jupiter'
-//    testImplementation 'org.testcontainers:junit-jupiter:1.19.7'
-//    testImplementation 'org.testcontainers:postgresql:1.19.7'
-//    testImplementation 'org.postgresql:postgresql:42.7.4'
-//    testImplementation("org.springframework.boot:spring-boot-testcontainers")
-//
-//    compileOnly("org.projectlombok:lombok:1.18.42")
-//    annotationProcessor("org.projectlombok:lombok:1.18.42")
-//
-//    testCompileOnly("org.projectlombok:lombok:1.18.42")
-//    testAnnotationProcessor("org.projectlombok:lombok:1.18.42")
-//
-//    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-//    implementation("org.springframework.boot:spring-boot-starter-web")
-//    implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
-//    testImplementation("org.springframework.boot:spring-boot-starter-test")
-//    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-//
-//    implementation("org.modelmapper:modelmapper:3.1.1")
-//    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
-//    implementation("org.springframework.boot:spring-boot-testcontainers:4.0.3")
-//
-//    implementation("org.postgresql:postgresql:42.6.0")
-//    implementation("org.liquibase:liquibase-core:4.31.1")
-//    testImplementation("org.mockito:mockito-core:5.20.0")
-//    testImplementation("org.testcontainers:junit-jupiter")
-//    testImplementation("org.testcontainers:postgresql")
-//
-//    implementation(platform("org.testcontainers:testcontainers-bom:1.21.3"))
-
 
     implementation "org.springframework.boot:spring-boot-starter-web"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "org.liquibase:liquibase-core"
+    implementation "org.springframework.boot:spring-boot-starter-oauth2-resource-server"
+    implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+
 
     runtimeOnly "org.postgresql:postgresql"
 
     implementation "org.modelmapper:modelmapper:3.1.1"
-    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.0"
     implementation "org.hibernate.validator:hibernate-validator:8.0.1.Final"
+    implementation "org.keycloak:keycloak-admin-client:26.0.9"
 
     compileOnly "org.projectlombok:lombok:1.18.42"
     annotationProcessor "org.projectlombok:lombok:1.18.42"

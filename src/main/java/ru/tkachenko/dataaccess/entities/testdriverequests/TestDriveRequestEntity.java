@@ -7,10 +7,10 @@ import lombok.Setter;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 import ru.tkachenko.dataaccess.entities.BaseEntity;
-import ru.tkachenko.dataaccess.entities.client.ClientEntity;
 import ru.tkachenko.dataaccess.entities.testdrivecar.TestDriveCarEntity;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @NoArgsConstructor
@@ -21,9 +21,7 @@ import java.time.Instant;
 public class TestDriveRequestEntity extends BaseEntity {
 
     @Setter
-    @ManyToOne
-    @JoinColumn(name="client_id")
-    private ClientEntity client;
+    private UUID clientId;
     @Setter
     @OneToOne
     @JoinColumn(name="test_drive_car_id")

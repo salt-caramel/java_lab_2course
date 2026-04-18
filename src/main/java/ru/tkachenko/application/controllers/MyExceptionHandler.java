@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.IncompatibleComponentException;
+import ru.tkachenko.businesslogic.services.AuthorizationException;
+import ru.tkachenko.businesslogic.services.BadRequestException;
 import ru.tkachenko.dataaccess.repositories.EntityNotFoundException;
 import ru.tkachenko.mapper.MyMappingException;
 
@@ -41,9 +43,23 @@ public class MyExceptionHandler {
                 .body(new ErrorMessage(exception.getMessage()));
     }
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorMessage> MyMappingExceptionHandler(IllegalArgumentException exception){
+    public ResponseEntity<ErrorMessage> IllegalArgumentExceptionExceptionHandler(IllegalArgumentException exception){
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorMessage(exception.getMessage()));
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ErrorMessage> BadRequestExceptionHandler(BadRequestException exception){
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorMessage(exception.getMessage()));
+    }
+
+    @ExceptionHandler(AuthorizationException.class)
+    public ResponseEntity<ErrorMessage> AuthorizationExceptionHandler(AuthorizationException exception){
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
                 .body(new ErrorMessage(exception.getMessage()));
     }
 

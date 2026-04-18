@@ -1,9 +1,11 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.entities;
 
+import lombok.Getter;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.CarPurchaseOrderInStockCore;
 
 
 public class CarPurchaseOrderInStock {
+    @Getter
     private CarPurchaseOrderInStockCore orderInStock;
 
     public CarPurchaseOrderInStock(CarPurchaseOrderInStockCore orderInStockCore){

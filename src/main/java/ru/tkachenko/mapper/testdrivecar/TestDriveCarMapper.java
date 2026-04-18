@@ -49,7 +49,6 @@ public class TestDriveCarMapper {
 
     }
 
-
     public TestDriveCarEntity toEntity(TestDriveCar testDriveCar){
         return mapper.map(testDriveCar, TestDriveCarEntity.class);
     }

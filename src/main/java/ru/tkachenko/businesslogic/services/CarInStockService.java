@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.cars.models.EngineCapacity;
@@ -47,6 +48,7 @@ public class CarInStockService {
         this.configurationMapper = configurationMapper;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
     public CarResponseDTO viewCar(UUID carId){
         CarInStockEntity carEntity = carInStockRepository.findById(carId)
                 .orElseThrow(()->new EntityNotFoundException("нет машины с таким айди в наличии"));
@@ -54,11 +56,13 @@ public class CarInStockService {
         return carMapper.toResponse(car);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
     public Page<CarResponseDTO> viewCars(Pageable pageable){
         return carInStockRepository.findAll(pageable)
                 .map(carMapper::toDomain).map(carMapper::toResponse);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
     public Page<CarResponseDTO> searchCars(FilterContext context, Pageable pageable){
 
         Specification<CarInStockEntity> specification = Specification.unrestricted();
@@ -102,6 +106,7 @@ public class CarInStockService {
 
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public CarResponseDTO add(CarRequestDTO carRequestDTO){
         ConfigurationEntity baseConfigurationEntity = carConfigurationRepository.findById(carRequestDTO.getBaseConfigurationId())
                 .orElseThrow(()->new EntityNotFoundException("нет конфигурации с таким айди"));
@@ -131,6 +136,7 @@ public class CarInStockService {
         return carMapper.toResponse(car);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public void deleteCarInStock(UUID id){
         carInStockRepository.deleteById(id);
     }

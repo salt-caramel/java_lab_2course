@@ -47,7 +47,6 @@ public class CarPurchaseOrderWithSpecificConfigurationMapper {
                     .map(CarPurchaseOrderWithSpecificConfigurationCoreEntity::getStateEnum, CarPurchaseOrderWithSpecificConfigurationCore::setState);
                     mapper.map(src-> new Price(src.getPrice().getValue()), CarPurchaseOrderWithSpecificConfigurationCore::setPrice);
                 });
-
         propertyMapper2.implicitMappings();
 
 
@@ -55,14 +54,11 @@ public class CarPurchaseOrderWithSpecificConfigurationMapper {
                 mapper.emptyTypeMap(CarPurchaseOrderWithSpecificConfigurationCore.class, CarPurchaseOrderWithSpecificConfigurationResponseDTO.class);
         propertyMapper3.addMappings(
                 mapper -> {
-                    mapper.map(src->src.getClient().getId(), CarPurchaseOrderWithSpecificConfigurationResponseDTO::setClientId);
-                    mapper.map(src->src.getManager().getId(), CarPurchaseOrderWithSpecificConfigurationResponseDTO::setManagerId);
                     mapper.map(src->src.getCarInOrder().getId(), CarPurchaseOrderWithSpecificConfigurationResponseDTO::setCarId);
                     mapper.map(src->src.getPrice().getValue(), CarPurchaseOrderWithSpecificConfigurationResponseDTO::setPrice);
                     mapper.using(converterFromClassStateToEnumStateOrderWithSpecificConfiguration)
                     .map(CarPurchaseOrderWithSpecificConfigurationCore::getState, CarPurchaseOrderWithSpecificConfigurationResponseDTO::setStateEnum);
                 });
-
         propertyMapper3.implicitMappings();
     }
 

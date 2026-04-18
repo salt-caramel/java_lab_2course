@@ -44,8 +44,6 @@ public class CarPurchaseOrderInStockMapper {
         TypeMap<CarPurchaseOrderInStockCore, CarPurchaseOrderInStockCoreResponseDTO> propertyMapper3 = mapper.emptyTypeMap(CarPurchaseOrderInStockCore.class, CarPurchaseOrderInStockCoreResponseDTO.class);
         propertyMapper3.addMappings(
                 mapper -> {
-                    mapper.map(src->src.getClient().getId(), CarPurchaseOrderInStockCoreResponseDTO::setClientId);
-                    mapper.map(src->src.getManager().getId(), CarPurchaseOrderInStockCoreResponseDTO::setCarDealershipManagerId);
                     mapper.map(src->src.getCarInOrder().getId(), CarPurchaseOrderInStockCoreResponseDTO::setCarId);
                     mapper.map(src->src.getPrice().getValue(), CarPurchaseOrderInStockCoreResponseDTO::setPrice);
                     mapper.using(converterFromClassToEnum).map(CarPurchaseOrderInStockCore::getState, CarPurchaseOrderInStockCoreResponseDTO::setStateEnum);
