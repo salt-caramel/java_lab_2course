@@ -2,7 +2,9 @@ FROM gradle:8-jdk21 AS build
 WORKDIR /app
 COPY . .
 RUN chmod +x ./gradlew
-RUN ./gradlew clean bootJar --no-daemon
+
+RUN ./gradlew clean  bootJar --no-daemon
+#RUN ./gradlew clean test bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app

@@ -94,6 +94,7 @@ public class CarPurchaseOrderInStockService {
         UUID managerId = UUID.fromString(managers.get(new Random().nextInt(managers.size())).getId());
 
         Car car = carMapper.toDomain(carInStock);
+        car.setId(null);
         CarInOrderEntity carInOrderEntity= carMapper.toCarInOrder(car);
         carInOrderEntity = carInOrdersRepository.save(carInOrderEntity);
         car = carMapper.toDomain(carInOrderEntity);
@@ -105,6 +106,7 @@ public class CarPurchaseOrderInStockService {
         }
 
         CarPurchaseOrderInStockCore orderCore = CarPurchaseOrderInStockCore.builder()
+                .id(null)
                 .clientId(clientId)
                 .carInOrder(car)
                 .managerId(managerId)
@@ -142,7 +144,7 @@ public class CarPurchaseOrderInStockService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
         Jwt jwt = (Jwt) auth.getPrincipal();
-        if (roles.stream().anyMatch(a -> a.getAuthority().equals("USER"))){
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))){
             return carPurchaseOrderInStockRepository.findAllByClientId(UUID.fromString(jwt.getSubject()), pageable)
                     .map(orderMapper::toDomain).map(orderMapper::toResponse);
         }
@@ -150,7 +152,7 @@ public class CarPurchaseOrderInStockService {
                 .map(orderMapper::toDomain).map(orderMapper::toResponse);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public void deleteOrderInStock(UUID id){
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
@@ -162,7 +164,7 @@ public class CarPurchaseOrderInStockService {
                 throw new AuthorizationException("Клиент не может удалить не свой заказ на машину в наличии");
             }
         }
-        carInOrdersRepository.deleteById(id);
+        carPurchaseOrderInStockRepository.deleteById(id);
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")

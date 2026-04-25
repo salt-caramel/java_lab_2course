@@ -1,18 +1,18 @@
 package ru.tkachenko.dto.testdriverequest;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import ru.tkachenko.dto.testdrivecar.TestDriveCarResponseDTO;
 
 import java.time.Instant;
 import java.util.UUID;
 
-@Getter
+@Data
+@NoArgsConstructor
 public class TestDriveRequestResponseDTO {
     private UUID id;
-    @Setter
     private UUID clientId;
-    @Setter
     private TestDriveCarResponseDTO testDriveCarResponseDTO;
     private Instant dateAndTime;
 }

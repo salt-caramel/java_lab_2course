@@ -1,6 +1,8 @@
 package ru.tkachenko.application.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +29,12 @@ public class DetailController {
 
     @Operation(summary = "добавление поддерживаемой модели к детали",
         description = "добавляет поддерживаемую модель(бренд+модель) к существующей детали, по указанному id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Соответствующая модель добавлена к списку"),
+            @ApiResponse(responseCode = "404", description = "Детали с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @PatchMapping("/{id}/supported_models")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<DetailResponseDTO> addCompetableModel(
@@ -39,6 +47,11 @@ public class DetailController {
 
     @Operation(summary = "создание детали",
             description = "создаёт деталь в соответствии с запросом и сохраняет в базу данных")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Деталь создана и добавлена в базу данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<DetailResponseDTO> createDetail(@RequestBody DetailRequestDTO detailRequestDTO){
@@ -46,9 +59,13 @@ public class DetailController {
         return new ResponseEntity<>(detailResponseDTO, HttpStatus.CREATED);
     }
 
-
     @Operation(summary = "получение деталей",
             description = "получение определённого числа деталей, в соответствии с параметрами пагинации")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Страница деталей получена"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<Page<DetailResponseDTO>> getPageDetails(Pageable pageable){
@@ -58,6 +75,12 @@ public class DetailController {
 
     @Operation(summary = "получение детали",
             description = "получение детали по её id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Нужная деталь получена"),
+            @ApiResponse(responseCode = "404", description = "Детали с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<DetailResponseDTO> getDetail(@PathVariable UUID id){
@@ -68,6 +91,12 @@ public class DetailController {
 
     @Operation(summary = "удаление детали",
             description = "мягкое удаление детали из базы данных по указанному id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Деталь удалена из базы данных"),
+            @ApiResponse(responseCode = "404", description = "Деталь с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<Void> deleteDetail(@PathVariable UUID id){

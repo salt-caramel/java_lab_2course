@@ -179,7 +179,7 @@ public class OrderInStockServiceTest {
                 CarPurchaseOrderInStockCoreResponseDTO
                         .builder()
                         .clientId(id)
-                        .carDealershipManagerId(id)
+                        .managerId(id)
                         .carId(id)
                         .price(new BigDecimal(222222))
                         .build();

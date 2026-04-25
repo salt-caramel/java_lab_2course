@@ -24,7 +24,8 @@ public class CarPurchaseOrderInStockCoreEntity extends BaseEntity {
     private UUID clientId;
     @Column(name="manager_id")
     private UUID managerId;
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.REMOVE)
+    @Setter
     @JoinColumn(name="car_id")
     private CarInOrderEntity carInOrder;
     @Setter

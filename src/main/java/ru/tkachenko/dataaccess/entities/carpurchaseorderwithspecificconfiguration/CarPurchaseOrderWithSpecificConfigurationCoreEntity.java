@@ -24,8 +24,9 @@ public class CarPurchaseOrderWithSpecificConfigurationCoreEntity extends BaseEnt
     private UUID clientId;
     @Column(name="manager_id")
     private UUID managerId;
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name="car_id")
+    @Setter
     private CarInOrderEntity carInOrder;
     @Setter
     @Embedded

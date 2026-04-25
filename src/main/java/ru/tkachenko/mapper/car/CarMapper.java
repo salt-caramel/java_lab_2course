@@ -1,6 +1,8 @@
 package ru.tkachenko.mapper.car;
 
+import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.PropertyMap;
 import org.modelmapper.TypeMap;
 import org.modelmapper.config.Configuration;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,17 +48,24 @@ public class CarMapper {
 
         propertyMapper1.implicitMappings();
 
+        Converter<Price, PriceEntity> piceConv = src -> src.getSource() == null ? null : new PriceEntity(src.getSource().getValue());
+        Converter<EnginePower, EnginePowerEntity> enginePowerConv = src -> src.getSource() == null ? null : new EnginePowerEntity(src.getSource().getValue());
+        Converter<EngineCapacity, EngineCapacityEntity> engineCapacityConv = src -> src.getSource() == null ? null : new EngineCapacityEntity(src.getSource().getValue());
+
+
         TypeMap<Car, CarInOrderEntity> propertyMapper2 = carMapper.emptyTypeMap(Car.class, CarInOrderEntity.class);
 
         propertyMapper2.addMappings(carMapper->{
-            carMapper.map(src->{return new PriceEntity(src.getPrice().getValue());}, CarInOrderEntity::setPrice);
-            carMapper.map(src->{return new EnginePowerEntity(src.getEnginePower().getValue());}, CarInOrderEntity::setEnginePower);
-            carMapper.map(src->{return new EngineCapacityEntity(src.getEngineCapacity().getValue());}, CarInOrderEntity::setEngineCapacity);
+
+            carMapper.using(piceConv).map(Car::getPrice, CarInOrderEntity::setPrice);
+            carMapper.using(enginePowerConv).map(Car::getEnginePower, CarInOrderEntity::setEnginePower);
+            carMapper.using(engineCapacityConv).map(Car::getEngineCapacity, CarInOrderEntity::setEngineCapacity);
             carMapper.using(configurationFromDomainToEntity).map(Car::getBaseConfiguration, CarInOrderEntity::setBaseConfiguration);
             carMapper.using(configurationFromDomainToEntity).map(Car::getConfiguration, CarInOrderEntity::setConfiguration);
         });
 
         propertyMapper2.implicitMappings();
+
 
         TypeMap<Car, CarResponseDTO> propertyMapper3 = carMapper.emptyTypeMap(Car.class, CarResponseDTO.class);
 

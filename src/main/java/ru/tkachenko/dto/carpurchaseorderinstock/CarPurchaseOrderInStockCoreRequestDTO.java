@@ -13,5 +13,4 @@ public class CarPurchaseOrderInStockCoreRequestDTO {
     private UUID clientId;
     private UUID carDealershipManagerId;
     private UUID carId;
-    private OrderInStockStatesEnum stateEnum;
 }

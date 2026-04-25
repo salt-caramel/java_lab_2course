@@ -39,6 +39,7 @@ public class Car {
     public Car(@NonNull Price price, String brand, String model, String bodywork, String fuelType, EnginePower enginePower,
                    EngineCapacity engineCapacity, String gearShiftBox, String vehicleDrive, String color,@NonNull CarConfiguration otherBaseConfiguration, @NonNull CarConfiguration otherConfiguration) {
         if (!price.isPositiveOrZero()) throw new DomainValidationException("цена должна быть положительным числом");
+        this.id = null;
         this.price = price;
         this.brand = brand;
         this.model = model;

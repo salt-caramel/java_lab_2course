@@ -3,6 +3,7 @@ package ru.tkachenko.mapper.carpurchaseorderwithspecificconfiguration;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeMap;
 import org.modelmapper.config.Configuration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.CarPurchaseOrderInStockCore;
@@ -11,21 +12,33 @@ import ru.tkachenko.dataaccess.entities.carpurchaseorderinstock.CarPurchaseOrder
 import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationCoreEntity;
 import ru.tkachenko.dataaccess.entities.components.PriceEntity;
 import ru.tkachenko.dto.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationResponseDTO;
+import ru.tkachenko.mapper.ConverterFromCarDomainToCarInOrderEntity;
+import ru.tkachenko.mapper.ConverterFromCarInOrderEntityToCarDomain;
+import ru.tkachenko.mapper.carpurchaseorderinstock.ConverterFromClassStateToEnumStateOrderInStock;
+import ru.tkachenko.mapper.carpurchaseorderinstock.ConverterFromEnumStateToClassStateOrderInStock;
 
 @Component
 public class CarPurchaseOrderWithSpecificConfigurationMapper {
-    final ModelMapper mapper;
+    final private ModelMapper mapper;
+    final private ConverterFromClassStateToEnumStateOrderWithSpecificConfiguration converterFromClassStateToEnumStateOrderWithSpecificConfiguration;
+    final private ConverterFromEnumStateToClassStateOrderWithSpecificConfiguration converterFromEnumStateToClassStateOrderWithSpecificConfiguration;
+    final private ConverterFromCarInOrderEntityToCarDomain converterFromCarEntityToCarDomain;
+    final private ConverterFromCarDomainToCarInOrderEntity converterFromCarDomainToCarInOrderEntity;
 
-    public CarPurchaseOrderWithSpecificConfigurationMapper(){
+    @Autowired
+    public CarPurchaseOrderWithSpecificConfigurationMapper(ConverterFromCarInOrderEntityToCarDomain converterFromCarEntityToCarDomain,
+                                                           ConverterFromCarDomainToCarInOrderEntity converterFromCarDomainToCarInOrderEntity,
+                                                           ConverterFromClassStateToEnumStateOrderWithSpecificConfiguration converterFromClassStateToEnumStateOrderWithSpecificConfiguration,
+                                                           ConverterFromEnumStateToClassStateOrderWithSpecificConfiguration converterFromEnumStateToClassStateOrderWithSpecificConfiguration){
         mapper = new ModelMapper();
         mapper.getConfiguration()
                 .setFieldMatchingEnabled(true)
                 .setFieldAccessLevel(Configuration.AccessLevel.PRIVATE);
 
-        ConverterFromClassStateToEnumStateOrderWithSpecificConfiguration converterFromClassStateToEnumStateOrderWithSpecificConfiguration =
-                new ConverterFromClassStateToEnumStateOrderWithSpecificConfiguration();
-        ConverterFromEnumStateToClassStateOrderWithSpecificConfiguration converterFromEnumStateToClassStateOrderWithSpecificConfiguration =
-                new ConverterFromEnumStateToClassStateOrderWithSpecificConfiguration();
+        this.converterFromClassStateToEnumStateOrderWithSpecificConfiguration = converterFromClassStateToEnumStateOrderWithSpecificConfiguration;
+        this.converterFromEnumStateToClassStateOrderWithSpecificConfiguration = converterFromEnumStateToClassStateOrderWithSpecificConfiguration;
+        this.converterFromCarEntityToCarDomain = converterFromCarEntityToCarDomain;
+        this.converterFromCarDomainToCarInOrderEntity = converterFromCarDomainToCarInOrderEntity;
 
 
         TypeMap<CarPurchaseOrderWithSpecificConfigurationCore, CarPurchaseOrderWithSpecificConfigurationCoreEntity> propertyMapper1 =
@@ -35,6 +48,7 @@ public class CarPurchaseOrderWithSpecificConfigurationMapper {
                     mapper.using(converterFromClassStateToEnumStateOrderWithSpecificConfiguration)
                     .map(CarPurchaseOrderWithSpecificConfigurationCore::getState, CarPurchaseOrderWithSpecificConfigurationCoreEntity::setStateEnum);
                     mapper.map(src->new PriceEntity(src.getPrice().getValue()), CarPurchaseOrderWithSpecificConfigurationCoreEntity::setPrice);
+                    mapper.using(converterFromCarDomainToCarInOrderEntity).map(CarPurchaseOrderWithSpecificConfigurationCore::getCarInOrder, CarPurchaseOrderWithSpecificConfigurationCoreEntity::setCarInOrder);
                 });
 
         propertyMapper1.implicitMappings();
@@ -46,6 +60,7 @@ public class CarPurchaseOrderWithSpecificConfigurationMapper {
                     mapper.using(converterFromEnumStateToClassStateOrderWithSpecificConfiguration)
                     .map(CarPurchaseOrderWithSpecificConfigurationCoreEntity::getStateEnum, CarPurchaseOrderWithSpecificConfigurationCore::setState);
                     mapper.map(src-> new Price(src.getPrice().getValue()), CarPurchaseOrderWithSpecificConfigurationCore::setPrice);
+                    mapper.using(converterFromCarEntityToCarDomain).map(CarPurchaseOrderWithSpecificConfigurationCoreEntity::getCarInOrder, CarPurchaseOrderWithSpecificConfigurationCore::setCarInOrder);
                 });
         propertyMapper2.implicitMappings();
 

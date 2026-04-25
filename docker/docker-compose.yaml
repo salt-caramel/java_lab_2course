@@ -54,6 +54,9 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: adminp
       KC_HEALTH_ENABLED: true
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_URL: "http://localhost:8180"
+      KC_HTTP_ENABLED: "true"
     command:
       - start-dev
       - --import-realm
@@ -78,8 +81,13 @@ services:
       SPRING_DATASOURCE_PASSWORD: 123
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SPRING_LIQUIBASE_ENABLED: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/myrealm/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,address=*:5005,server=y,suspend=n"
     ports:
       - "8080:8080"
+      - "5005:5005"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 volumes:
   postgres_app:
   postgres_keycloak:

@@ -1,14 +1,14 @@
 package ru.tkachenko.dto.carpurchaseorderwithspecificconfiguration;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.OrderWithSpecificConfigurationStateEnum;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-@Getter
-@Setter
+@Data
+@NoArgsConstructor
 public class CarPurchaseOrderWithSpecificConfigurationResponseDTO {
     private UUID id;
     private UUID clientId;

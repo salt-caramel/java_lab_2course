@@ -51,12 +51,12 @@ public class DetailService {
         return mapper.toResponse(detail);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public Page<DetailResponseDTO> viewDetails(Pageable pageable){
         return repository.findAll(pageable).map(mapper::toDomain).map(mapper::toResponse);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public DetailResponseDTO viewDetail(UUID carId){
         DetailEntity detailEntity = repository.findById(carId)
                 .orElseThrow(() -> new EntityNotFoundException("детали с таким айди не найдено"));

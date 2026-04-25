@@ -14,7 +14,7 @@ public class KeycloakAdminConfig {
         return KeycloakBuilder.builder()
                 .serverUrl("http://keycloak:8080")
                 .realm("master")
-                .clientId("myclient")
+                .clientId("admin-cli")
                 .username("admin")
                 .password("adminp")
                 .grantType(OAuth2Constants.PASSWORD)

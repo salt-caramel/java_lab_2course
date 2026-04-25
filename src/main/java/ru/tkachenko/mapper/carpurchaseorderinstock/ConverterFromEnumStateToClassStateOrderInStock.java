@@ -1,10 +1,12 @@
 package ru.tkachenko.mapper.carpurchaseorderinstock;
 
 import org.modelmapper.AbstractConverter;
+import org.springframework.stereotype.Component;
 import ru.tkachenko.mapper.MyMappingException;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseordersinstock.models.orderinstockstates.*;
 import ru.tkachenko.dataaccess.entities.carpurchaseorderinstock.OrderInStockStatesEnum;
 
+@Component
 public class ConverterFromEnumStateToClassStateOrderInStock extends AbstractConverter<OrderInStockStatesEnum, OrderInStockState> {
     @Override
     protected OrderInStockState convert(OrderInStockStatesEnum source) {

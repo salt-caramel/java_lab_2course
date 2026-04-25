@@ -1,6 +1,8 @@
 package ru.tkachenko.application.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,11 @@ public class TestDriveRequestController {
 
     @Operation(summary = "создание заявки на тест-драйв",
             description = "создаёт заявку на тест-драйв в соответствии с запросом и сохраняет в базу данных")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Заявка на тест-драйв оформлена и добавлена в базу данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<TestDriveRequestResponseDTO> createTestDriveRequest(@RequestBody TestDriveRequestRequestDTO testDriveRequestRequestDTO){
@@ -37,6 +44,11 @@ public class TestDriveRequestController {
 
     @Operation(summary = "добавление машины в лист машин для тест-драйва",
             description = "добавляет машину в наличии по указанному id в лист машин для тест-драйва")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Машина в наличии добавлена в список машин для тест-драйва"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @PostMapping("/car/{id}")
     @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     public ResponseEntity<TestDriveCarResponseDTO> addCarToTestDriveList(@PathVariable UUID id){
@@ -46,6 +58,11 @@ public class TestDriveRequestController {
 
     @Operation(summary = "получение машин, доступных для тест-драйва",
             description = "возвращает страницу машин, доступных для тест-драйва, в соответствии с запросом")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Страница заявок на тест-драйв получена"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     public ResponseEntity<Page<TestDriveRequestResponseDTO>> getPageTestDriveRequests(Pageable pageable){
@@ -55,6 +72,12 @@ public class TestDriveRequestController {
 
     @Operation(summary = "получение заявки на тест-драйв",
             description = "получение заявки на тест-драйв по её id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Заявка на тест-драйв получена"),
+            @ApiResponse(responseCode = "404", description = "Заявки на тест-драйв с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     public ResponseEntity<TestDriveRequestResponseDTO> getTestDriveRequest(@PathVariable UUID id){
@@ -64,6 +87,12 @@ public class TestDriveRequestController {
 
     @Operation(summary = "удаление машины из листа для тест-драйва",
             description = "мягкое удаление машины из листа для тест-драйва по указанному id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Заявка на тест-драйв оудалена из базы данных"),
+            @ApiResponse(responseCode = "404", description = "Заявки на тест-драйв с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     public ResponseEntity<Void> deleteTestDriveRequest(@PathVariable UUID id){

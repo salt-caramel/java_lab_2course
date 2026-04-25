@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -45,7 +46,9 @@ public class CarInStockIntegrationTest {
 
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void shouldCreateCar(){
+
 
         UUID transmissionId = detailService.add(DetailRequestDTO
                 .builder()

@@ -18,6 +18,20 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    integrationTestImplementation.extendsFrom testImplementation
+    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+sourceSets {
+    integrationTest {
+        java.srcDir file('src/integrationTest/java')
+        resources.srcDir file('src/integrationTest/resources')
+        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
 dependencies {
 
     implementation "org.springframework.boot:spring-boot-starter-web"
@@ -27,10 +41,9 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui"
 
-
     runtimeOnly "org.postgresql:postgresql"
 
-    implementation "org.modelmapper:modelmapper:3.1.1"
+    implementation "org.modelmapper:modelmapper:3.2.6"
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.0"
     implementation "org.hibernate.validator:hibernate-validator:8.0.1.Final"
     implementation "org.keycloak:keycloak-admin-client:26.0.9"
@@ -48,23 +61,12 @@ dependencies {
     testImplementation platform("org.testcontainers:testcontainers-bom:1.21.3")
     testImplementation "org.testcontainers:junit-jupiter"
     testImplementation "org.testcontainers:postgresql"
+    testImplementation 'org.springframework.security:spring-security-test'
+
+    integrationTestImplementation "org.springframework.security:spring-security-test"
 
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
-}
-
-configurations {
-    integrationTestImplementation.extendsFrom testImplementation
-    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
-}
-
-sourceSets {
-    integrationTest {
-        java.srcDir file('src/integrationTest/java')
-        resources.srcDir file('src/integrationTest/resources')
-        compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
-        runtimeClasspath += output + compileClasspath
-    }
 }
 
 idea {

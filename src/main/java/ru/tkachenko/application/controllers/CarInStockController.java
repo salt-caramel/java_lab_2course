@@ -1,6 +1,8 @@
 package ru.tkachenko.application.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,8 +31,14 @@ public class CarInStockController {
 
     @Operation(summary = "получение машины",
             description = "получение машины по её id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Машина получена"),
+            @ApiResponse(responseCode = "404", description = "Машины с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<CarResponseDTO> getCarInStock(@PathVariable UUID id){
         CarResponseDTO carResponseDTO = carInStockService.viewCar(id);
         return new ResponseEntity<>(carResponseDTO, HttpStatus.OK);
@@ -38,8 +46,13 @@ public class CarInStockController {
 
     @Operation(summary = "получение машин в наличии",
             description = "возвращает страницу машин в соответствии с запросом")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Машины получены"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<CarResponseDTO>> getCarsInStock(Pageable pageable){
         Page<CarResponseDTO> page = carInStockService.viewCars(pageable);
         return new ResponseEntity<>(page, HttpStatus.OK);
@@ -47,8 +60,13 @@ public class CarInStockController {
 
     @Operation(summary = "фильтрация машин",
         description = "возвращает определённое число машин, в соответствии с параметрами пагинации, которые соответсвуют заданным параметрам-фильтрам")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Машины получены"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Page<CarResponseDTO>> searchCarsInStock(
             @ModelAttribute FilterContext filterContext, Pageable pageable){
         Page<CarResponseDTO> page = carInStockService.searchCars(filterContext, pageable);
@@ -57,6 +75,11 @@ public class CarInStockController {
 
     @Operation(summary = "создание машины в наличии",
             description = "создаёт машину в соответствии с запросом и сохраняет в базу данных")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Машина добавлена в базу данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<CarResponseDTO> createCarInStock(@RequestBody CarRequestDTO carRequestDTO){
@@ -66,6 +89,12 @@ public class CarInStockController {
 
     @Operation(summary = "удаление машины",
             description = "мягкое удаление машины из базы данных по указанному id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Машина удалена из базы данных"),
+            @ApiResponse(responseCode = "404", description = "Машины с указанным id нет в базе данных"),
+            @ApiResponse(responseCode = "401", description = "Вы не авторизованы или jwt токен просрочен"),
+            @ApiResponse(responseCode = "403", description = "У вас не хватает прав доступа для данного метода")
+    })
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public ResponseEntity<Void> deleteCarInStock(@PathVariable UUID id){

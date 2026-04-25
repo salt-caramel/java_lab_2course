@@ -6,5 +6,5 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @Entity(name="rudder")
-@DiscriminatorValue("rudder")
+@DiscriminatorValue("Rudder")
 public class RudderEntity extends DetailEntity {}

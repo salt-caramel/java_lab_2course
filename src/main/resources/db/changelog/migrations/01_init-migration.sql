@@ -2,43 +2,13 @@
 
 --changeset salt-caramel:1
 
-CREATE TABLE IF NOT EXISTS car_dealership_managers(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    name TEXT
-);
-
-CREATE TABLE IF NOT EXISTS clients(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    name TEXT
-);
-
-CREATE TABLE IF NOT EXISTS warehouse_administrator(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    name TEXT
-);
-
-CREATE TABLE IF NOT EXISTS system_administrator(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    name TEXT
-);
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 CREATE TABLE IF NOT EXISTS details(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
     detail_type TEXT,
     variant TEXT,
     price NUMERIC(20, 2),
@@ -46,10 +16,10 @@ CREATE TABLE IF NOT EXISTS details(
 );
 
 CREATE TABLE IF NOT EXISTS configurations(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE IF NOT EXISTS configuration_detail_relation(
@@ -62,10 +32,10 @@ CREATE TABLE IF NOT EXISTS configuration_detail_relation(
 );
 
 CREATE TABLE IF NOT EXISTS cars_in_orders(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
     price NUMERIC(20, 2),
     brand TEXT,
     model TEXT,
@@ -82,10 +52,10 @@ CREATE TABLE IF NOT EXISTS cars_in_orders(
 );
 
 CREATE TABLE IF NOT EXISTS cars_in_stock(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
     price NUMERIC(20, 2),
     brand TEXT,
     model TEXT,
@@ -102,30 +72,30 @@ CREATE TABLE IF NOT EXISTS cars_in_stock(
 );
 
 CREATE TABLE IF NOT EXISTS test_drive_cars(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
     car_id UUID UNIQUE REFERENCES cars_in_stock(id)
 );
 
 CREATE TABLE IF NOT EXISTS test_drive_requests(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    client_id UUID REFERENCES clients(id),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
+    client_id UUID,
     test_drive_car_id UUID UNIQUE REFERENCES test_drive_cars(id),
     date_and_time TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS orders_in_stock(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    client_id UUID REFERENCES clients(id),
-    manager_id UUID REFERENCES car_dealership_managers(id),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
+    client_id UUID,
+    manager_id UUID,
     car_id UUID UNIQUE REFERENCES cars_in_orders(id),
     price NUMERIC(20, 2),
     state_enum TEXT
@@ -133,12 +103,12 @@ CREATE TABLE IF NOT EXISTS orders_in_stock(
 
 
 CREATE TABLE IF NOT EXISTS orders_with_specific_configuration(
-    id UUID PRIMARY KEY,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-    removed BOOLEAN,
-    client_id UUID REFERENCES clients(id),
-    manager_id UUID REFERENCES car_dealership_managers(id),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    removed BOOLEAN DEFAULT FALSE,
+    client_id UUID,
+    manager_id UUID,
     car_id UUID UNIQUE REFERENCES cars_in_orders(id),
     price NUMERIC(20, 2),
     state_enum TEXT

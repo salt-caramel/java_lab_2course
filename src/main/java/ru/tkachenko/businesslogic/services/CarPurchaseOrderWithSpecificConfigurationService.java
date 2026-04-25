@@ -175,7 +175,7 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
         Jwt jwt = (Jwt) auth.getPrincipal();
-        if (roles.stream().anyMatch(a -> a.getAuthority().equals("USER"))){
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))){
             return carPurchaseOrderWithSpecificConfigurationRepository.findAllByClientId(UUID.fromString(jwt.getSubject()), pageable)
                     .map(orderMapper::toDomain).map(orderMapper::toResponse);
         }
