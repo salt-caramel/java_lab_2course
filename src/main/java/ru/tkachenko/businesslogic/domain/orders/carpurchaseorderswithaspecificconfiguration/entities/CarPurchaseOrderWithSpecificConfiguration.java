@@ -1,8 +1,10 @@
 package ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.entities;
 
+import lombok.Getter;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCore;
 
 public class CarPurchaseOrderWithSpecificConfiguration {
+    @Getter
     private CarPurchaseOrderWithSpecificConfigurationCore orderWithSpecificConfiguration;
 
     public CarPurchaseOrderWithSpecificConfiguration(CarPurchaseOrderWithSpecificConfigurationCore orderWithSpecificConfiguration){

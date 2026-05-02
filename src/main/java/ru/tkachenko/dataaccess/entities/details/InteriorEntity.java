@@ -9,5 +9,5 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @Entity(name="interior")
-@DiscriminatorValue("interior")
+@DiscriminatorValue("Interior")
 public class InteriorEntity extends DetailEntity {}

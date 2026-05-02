@@ -2,6 +2,7 @@ package ru.tkachenko.businesslogic.services;
 
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.configurations.entities.CarConfiguration;
@@ -49,9 +50,10 @@ public class ConfigurationService {
         this.detailMapper = detailMapper;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public ConfigurationResponseDTO startConfiguration(UUID carInStockId){
         CarInStockEntity carInStockEntity = carRepository.findById(carInStockId)
-                .orElseThrow(()-> new EntityNotFoundException("Машины а наличии с таким айди не найдено"));
+                .orElseThrow(()-> new EntityNotFoundException("Машины в наличии с таким айди не найдено"));
         Car car = carMapper.toDomain(carInStockEntity);
         CarConfiguration configuration = car.getBaseConfiguration();
         CarConfiguration newConfiguration = configuration.clone();
@@ -60,7 +62,7 @@ public class ConfigurationService {
         newConfiguration = configurationMapper.toDomain(configurationEntity);
         return configurationMapper.toResponse(newConfiguration);
     }
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public ConfigurationResponseDTO save(ConfigurationRequestDTO requestDTO){
         ConfigurationBuilder builder = new ConfigurationBuilder();
         for(UUID detailId: requestDTO.getDetails()){
@@ -76,6 +78,7 @@ public class ConfigurationService {
         return configurationMapper.toResponse(configuration);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public ConfigurationResponseDTO addDetailsToConfiguration(ConfigurationRequestDTO requestDTO){
         ConfigurationEntity configurationEntity = carConfigurationRepository.findById(requestDTO.getId())
                 .orElseThrow(()->new EntityNotFoundException("конфигурации с таким айди не найдено"));
@@ -91,7 +94,7 @@ public class ConfigurationService {
         configuration = configurationMapper.toDomain(configurationEntity);
         return configurationMapper.toResponse(configuration);
     }
-
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN', 'USER')")
     public ConfigurationResponseDTO getByID(UUID configurationID){
         ConfigurationEntity configurationEntity = carConfigurationRepository.findById(configurationID)
                 .orElseThrow(()->new EntityNotFoundException("конфигурации с таким айди не найдено"));
@@ -99,6 +102,7 @@ public class ConfigurationService {
         return configurationMapper.toResponse(configuration);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
     public void deleteConfiguration(UUID id){
         carConfigurationRepository.deleteById(id);
     }

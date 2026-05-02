@@ -1,6 +1,7 @@
 package ru.tkachenko.dataaccess.entities.details;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLDelete;
@@ -14,7 +15,7 @@ import java.util.HashSet;
 @Getter
 @Entity(name="details")
 @Table(name="details")
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name="detail_type",
         discriminatorType = DiscriminatorType.STRING)

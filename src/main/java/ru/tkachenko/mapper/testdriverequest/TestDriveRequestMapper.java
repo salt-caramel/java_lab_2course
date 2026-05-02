@@ -16,10 +16,7 @@ public class TestDriveRequestMapper {
     final private ModelMapper mapper;
 
     @Autowired
-    public TestDriveRequestMapper(ConverterFromClientEntityToClient converterFromClientEntityToClient,
-                                  ConverterFromClientToClientEntity converterFromClientToClientEntity,
-                                  ConverterFromClientToClientResponseDTO converterFromClientToClientResponseDTO,
-                                  ConverterFromTestDriveCarEntityToTestDriveCar converterFromTestDriveCarEntityToTestDriveCar,
+    public TestDriveRequestMapper(ConverterFromTestDriveCarEntityToTestDriveCar converterFromTestDriveCarEntityToTestDriveCar,
                                   ConverterFromTestDriveCarToTestDriveCarEntity converterFromTestDriveCarToTestDriveCarEntity,
                                   ConverterFromTestDriveCarToTestDriveCarResponseDTO ConverterFromTestDriveCarToTestDriveCarResponseDTO) {
         mapper = new ModelMapper();
@@ -31,28 +28,19 @@ public class TestDriveRequestMapper {
         TypeMap<TestDriveRequest, TestDriveRequestEntity> propertyMapper1 = mapper.emptyTypeMap(TestDriveRequest.class, TestDriveRequestEntity.class);
         
         propertyMapper1.addMappings(mapper->{
-            mapper.using(converterFromClientToClientEntity).map(TestDriveRequest::getClient, TestDriveRequestEntity::setClient);
             mapper.using(converterFromTestDriveCarToTestDriveCarEntity).map(TestDriveRequest::getTestDriveCar, TestDriveRequestEntity::setTestDriveCar);
         });
-
         propertyMapper1.implicitMappings();
-
         TypeMap<TestDriveRequest, TestDriveRequestResponseDTO> propertyMapper2 = mapper.emptyTypeMap(TestDriveRequest.class, TestDriveRequestResponseDTO.class);
-
         propertyMapper2.addMappings(mapper -> {
-            mapper.using(converterFromClientToClientResponseDTO).map(TestDriveRequest::getClient, TestDriveRequestResponseDTO::setClientResponseDTO);
-            mapper.using(ConverterFromTestDriveCarToTestDriveCarResponseDTO).map(TestDriveRequest::getClient, TestDriveRequestResponseDTO::setTestDriveCarResponseDTO);
+            mapper.using(ConverterFromTestDriveCarToTestDriveCarResponseDTO).map(TestDriveRequest::getTestDriveCar, TestDriveRequestResponseDTO::setTestDriveCarResponseDTO);
         });
 
         propertyMapper2.implicitMappings();
-
         TypeMap<TestDriveRequestEntity, TestDriveRequest> propertyMapper3 = mapper.emptyTypeMap(TestDriveRequestEntity.class, TestDriveRequest.class);
-
         propertyMapper3.addMappings(mapper->{
-            mapper.using(converterFromClientEntityToClient).map(TestDriveRequestEntity::getClient, TestDriveRequest::setClient);
             mapper.using(converterFromTestDriveCarEntityToTestDriveCar).map(TestDriveRequestEntity::getTestDriveCar, TestDriveRequest::setTestDriveCar);
         });
-
         propertyMapper3.implicitMappings();
 
     }

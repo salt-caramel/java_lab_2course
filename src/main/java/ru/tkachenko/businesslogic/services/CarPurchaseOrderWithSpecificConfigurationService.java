@@ -1,35 +1,38 @@
 package ru.tkachenko.businesslogic.services;
 
 import jakarta.transaction.Transactional;
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import ru.tkachenko.businesslogic.domain.cardealershipmanagers.entities.CarDealershipManager;
 import ru.tkachenko.businesslogic.domain.DomainValidationException;
 import ru.tkachenko.businesslogic.domain.cars.entitites.Car;
 import ru.tkachenko.businesslogic.domain.configurations.entities.CarConfiguration;
 import ru.tkachenko.businesslogic.domain.cars.models.Price;
-import ru.tkachenko.businesslogic.domain.clients.entities.Client;
+import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.entities.CarPurchaseOrderWithSpecificConfiguration;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCore;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates.PlacedOrderWithSpecificConfigurationState;
-import ru.tkachenko.dataaccess.entities.cardealershipmanger.CarDealershipManagerEntity;
 import ru.tkachenko.dataaccess.entities.carinorder.CarInOrderEntity;
 import ru.tkachenko.dataaccess.entities.carinstock.CarInStockEntity;
+import ru.tkachenko.dataaccess.entities.carpurchaseorderinstock.CarPurchaseOrderInStockCoreEntity;
 import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationCoreEntity;
-import ru.tkachenko.dataaccess.entities.client.ClientEntity;
 import ru.tkachenko.dataaccess.entities.configuration.ConfigurationEntity;
 import ru.tkachenko.dto.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationCoreRequestDTO;
 import ru.tkachenko.dataaccess.repositories.EntityNotFoundException;
 import ru.tkachenko.dataaccess.repositories.carconfigurationrepositories.CarConfigurationJpaRepository;
-import ru.tkachenko.dataaccess.repositories.cardealermanagerrepositories.CarDealershipManagerJpaRepository;
 import ru.tkachenko.dataaccess.repositories.carpurchaseorderwithspecificconfiguraitionrepositories.CarPurchaseOrderWithSpecificConfigurationJpaRepository;
 import ru.tkachenko.dataaccess.repositories.carinstockrepositories.CarInStockJpaRepository;
 import ru.tkachenko.dataaccess.repositories.carsinordersrepositories.CarInOrderJpaRepository;
-import ru.tkachenko.dataaccess.repositories.clientrepositories.ClientJpaRepository;
 import ru.tkachenko.dto.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationResponseDTO;
 import ru.tkachenko.mapper.car.CarMapper;
-import ru.tkachenko.mapper.cardealershipmanager.CarDealershipManagerMapper;
 import ru.tkachenko.mapper.carpurchaseorderwithspecificconfiguration.CarPurchaseOrderWithSpecificConfigurationMapper;
-import ru.tkachenko.mapper.client.ClientMapper;
 import ru.tkachenko.mapper.configuration.ConfigurationMapper;
 
 import java.math.BigDecimal;
@@ -39,48 +42,57 @@ import java.util.*;
 @Service
 public class CarPurchaseOrderWithSpecificConfigurationService {
     final private CarPurchaseOrderWithSpecificConfigurationJpaRepository carPurchaseOrderWithSpecificConfigurationRepository;
-    final private CarDealershipManagerJpaRepository carDealershipManagerRepository;
     final private CarInStockJpaRepository carRepository;
     final private CarInOrderJpaRepository carInOrdersRepository;
-    final private ClientJpaRepository clientRepository;
     final private CarConfigurationJpaRepository carConfigurationRepository;
 
-    final private ClientMapper clientMapper;
-    final private CarDealershipManagerMapper managerMapper;
     final private CarMapper carMapper;
     final private CarPurchaseOrderWithSpecificConfigurationMapper orderMapper;
     final private ConfigurationMapper configurationMapper;
 
+    final private Keycloak keycloak;
+
     @Autowired
     public CarPurchaseOrderWithSpecificConfigurationService(CarPurchaseOrderWithSpecificConfigurationJpaRepository carPurchaseOrderWithSpecificConfigurationRepository,
-                                                            CarDealershipManagerJpaRepository carDealershipManagerRepository,
                                                             CarInStockJpaRepository carRepository,
                                                             CarInOrderJpaRepository carInOrdersRepository,
-                                                            ClientJpaRepository clientRepository,
                                                             CarConfigurationJpaRepository carConfigurationRepository,
-                                                            ClientMapper clientMapper,
-                                                            CarDealershipManagerMapper managerMapper,
                                                             CarMapper carMapper,
                                                             CarPurchaseOrderWithSpecificConfigurationMapper orderMapper,
-                                                            ConfigurationMapper configurationMapper){
+                                                            ConfigurationMapper configurationMapper,
+                                                            Keycloak keycloak){
         this.carPurchaseOrderWithSpecificConfigurationRepository = carPurchaseOrderWithSpecificConfigurationRepository;
-        this.carDealershipManagerRepository = carDealershipManagerRepository;
         this.carRepository = carRepository;
         this.carInOrdersRepository = carInOrdersRepository;
-        this.clientRepository = clientRepository;
         this.carConfigurationRepository = carConfigurationRepository;
-        this.clientMapper = clientMapper;
-        this.managerMapper = managerMapper;
         this.carMapper = carMapper;
         this.orderMapper = orderMapper;
         this.configurationMapper = configurationMapper;
+        this.keycloak = keycloak;
     }
 
-
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public CarPurchaseOrderWithSpecificConfigurationResponseDTO add(CarPurchaseOrderWithSpecificConfigurationCoreRequestDTO carPurchaseOrderWithSpecificConfigurationCoreRequestDTO) {
-        ClientEntity clientEntity = clientRepository.findById(carPurchaseOrderWithSpecificConfigurationCoreRequestDTO.getClientId())
-                .orElseThrow(()->new EntityNotFoundException("нет клиента с таким айди"));
-        Client client = clientMapper.toDomain(clientEntity);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+
+        UUID clientId;
+
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))){
+            if (carPurchaseOrderWithSpecificConfigurationCoreRequestDTO.getClientId() == null) {
+                if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))) {
+                    clientId = UUID.fromString(jwt.getSubject());
+                }else{
+                    throw new BadRequestException("создание заказа на машину со специальной конфигурацией администратором без id клиента в запросе");
+                }
+            }
+            else {
+                clientId = carPurchaseOrderWithSpecificConfigurationCoreRequestDTO.getClientId();
+            }
+        }else{
+            clientId = UUID.fromString(jwt.getSubject());
+        }
 
         ConfigurationEntity newConfigurationEntity = carConfigurationRepository.findById(carPurchaseOrderWithSpecificConfigurationCoreRequestDTO.getSpecificConfigurationId())
                 .orElseThrow(()->new EntityNotFoundException("нет конфигурации с таким айди"));
@@ -93,16 +105,13 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
         if(carInStock.getBaseConfiguration().getId() == newConfiguration.getId())
             throw new DomainValidationException("заявку на автомобиль с кофигурацией нельзя оформлять на автомобиль в наличии");
 
-        List<CarDealershipManagerEntity> managersEntity = carDealershipManagerRepository.findAll();
-        List<CarDealershipManager> managers = managersEntity.stream()
-                .map(managerMapper::toDomain)
-                .toList();
+        List<UserRepresentation> managers = keycloak
+                .realm("myrealm")
+                .roles()
+                .get("MANAGER")
+                .getUserMembers();
 
-        Random random = new Random();
-        double index = random.nextLong(carDealershipManagerRepository.count());
-        Iterator<CarDealershipManager> iterator = managers.iterator();
-        for (int i = 0; i < index; ++i) iterator.next();
-        CarDealershipManager manager = iterator.next();
+        UUID managerId = UUID.fromString(managers.get(new Random().nextInt(managers.size())).getId());
 
         Car carInOrder = Car.builder()
                 .price(carInStock.getPrice())
@@ -119,7 +128,6 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
                 .otherConfiguration(newConfiguration)
                 .build();
 
-
         CarInOrderEntity carInOrderEntity = carMapper.toCarInOrder(carInOrder);
         carInOrderEntity = carInOrdersRepository.save(carInOrderEntity);
         carInOrder = carMapper.toDomain(carInOrderEntity);
@@ -131,27 +139,145 @@ public class CarPurchaseOrderWithSpecificConfigurationService {
         }
 
         CarPurchaseOrderWithSpecificConfigurationCore orderCore = CarPurchaseOrderWithSpecificConfigurationCore.builder()
-                .client(client)
+                .clientId(clientId)
                 .carInOrder(carInOrder)
-                .manager(manager)
+                .managerId(managerId)
                 .price(price)
                 .state(new PlacedOrderWithSpecificConfigurationState())
                 .build();
+
         CarPurchaseOrderWithSpecificConfigurationCoreEntity orderCoreEntity = orderMapper.toEntity(orderCore);
         orderCoreEntity = carPurchaseOrderWithSpecificConfigurationRepository.save(orderCoreEntity);
         orderCore = orderMapper.toDomain(orderCoreEntity);
 
         return orderMapper.toResponse(orderCore);
     }
-
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER')")
     public CarPurchaseOrderWithSpecificConfigurationResponseDTO getCarPurchaseOrderWithSpecificConfiguration(UUID orderId){
-        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderId)
-                .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity;
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))) {
+            UUID clientId = UUID.fromString(jwt.getSubject());
+            orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findByIdAndClientId(orderId, clientId)
+                    .orElseThrow(() -> new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        }else{
+            orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderId)
+                    .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        }
         CarPurchaseOrderWithSpecificConfigurationCore orderCore = orderMapper.toDomain(orderEntity);
         return orderMapper.toResponse(orderCore);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'MANAGER')")
+    public Page<CarPurchaseOrderWithSpecificConfigurationResponseDTO> getAll(Pageable pageable){
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))){
+            return carPurchaseOrderWithSpecificConfigurationRepository.findAllByClientId(UUID.fromString(jwt.getSubject()), pageable)
+                    .map(orderMapper::toDomain).map(orderMapper::toResponse);
+        }
+        return carPurchaseOrderWithSpecificConfigurationRepository.findAll(pageable)
+                .map(orderMapper::toDomain).map(orderMapper::toResponse);
+    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     public void deleteOrderWithSpecificConfiguration(UUID id){
-        carPurchaseOrderWithSpecificConfigurationRepository.deleteById(id);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER"))) {
+            UUID clientId = UUID.fromString(jwt.getSubject());
+            long returnCode = carPurchaseOrderWithSpecificConfigurationRepository.deleteByIdAndClientId(id, clientId);
+            if (returnCode == 0){
+                throw new AuthorizationException("Клиент не может удалить не свой заказ на машину в наличии");
+            }
+        }
+        carInOrdersRepository.deleteById(id);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
+    public boolean approveByWarehouseAdmin(UUID orderID){
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderID)
+                .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        CarPurchaseOrderWithSpecificConfigurationCore core = orderMapper.toDomain(orderEntity);
+        CarPurchaseOrderWithSpecificConfiguration order = new CarPurchaseOrderWithSpecificConfiguration(core);
+        boolean result = order.tryApproveByWarehouse();
+        if (!result) return result;
+        result = order.tryAwaitPayment();
+        if (!result) return result;
+        core = order.getOrderWithSpecificConfiguration();
+        orderEntity = orderMapper.toEntity(core);
+        carPurchaseOrderWithSpecificConfigurationRepository.save(orderEntity);
+        return result;
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public boolean payment(UUID orderID){
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderID)
+                .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        CarPurchaseOrderWithSpecificConfigurationCore core = orderMapper.toDomain(orderEntity);
+        CarPurchaseOrderWithSpecificConfiguration order = new CarPurchaseOrderWithSpecificConfiguration(core);
+        boolean result = order.tryPay();
+        if (!result) return result;
+        result = order.tryAwaitDelivery();
+        if (!result) return result;
+        core = order.getOrderWithSpecificConfiguration();
+        orderEntity = orderMapper.toEntity(core);
+        carPurchaseOrderWithSpecificConfigurationRepository.save(orderEntity);
+        return result;
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_ADMIN')")
+    public boolean readyForIssue(UUID orderID){
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderID)
+                .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        CarPurchaseOrderWithSpecificConfigurationCore core = orderMapper.toDomain(orderEntity);
+        CarPurchaseOrderWithSpecificConfiguration order = new CarPurchaseOrderWithSpecificConfiguration(core);
+        boolean result = order.tryReadyForIssue();
+        if (!result) return result;
+        core = order.getOrderWithSpecificConfiguration();
+        orderEntity = orderMapper.toEntity(core);
+        carPurchaseOrderWithSpecificConfigurationRepository.save(orderEntity);
+        return result;
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public boolean complete(UUID orderID){
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderID)
+                .orElseThrow(()->new EntityNotFoundException("заказа на машину со специальной конфигурацией по данному айди не найдено"));
+        CarPurchaseOrderWithSpecificConfigurationCore core = orderMapper.toDomain(orderEntity);
+        CarPurchaseOrderWithSpecificConfiguration order = new CarPurchaseOrderWithSpecificConfiguration(core);
+        boolean result = order.tryComplete();
+        if (!result) return result;
+        core = order.getOrderWithSpecificConfiguration();
+        orderEntity = orderMapper.toEntity(core);
+        carPurchaseOrderWithSpecificConfigurationRepository.save(orderEntity);
+        return result;
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public boolean cancel(UUID orderID){
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Collection<? extends GrantedAuthority> roles = auth.getAuthorities();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        CarPurchaseOrderWithSpecificConfigurationCoreEntity orderEntity;
+        if (roles.stream().anyMatch(a -> a.getAuthority().equals("ROLE_USER")))
+        {
+            orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findByIdAndClientId(orderID, UUID.fromString(jwt.getSubject()))
+                    .orElseThrow(()->new EntityNotFoundException("заказа на машину в наличию по данному айди не найдено"));
+        }else{
+            orderEntity = carPurchaseOrderWithSpecificConfigurationRepository.findById(orderID)
+                    .orElseThrow(()->new EntityNotFoundException("заказа на машину в наличию по данному айди не найдено"));
+        }
+        CarPurchaseOrderWithSpecificConfigurationCore core = orderMapper.toDomain(orderEntity);
+        CarPurchaseOrderWithSpecificConfiguration order = new CarPurchaseOrderWithSpecificConfiguration(core);
+        boolean result = order.tryCancel();
+        if (!result) return result;
+        core = order.getOrderWithSpecificConfiguration();
+        orderEntity = orderMapper.toEntity(core);
+        carPurchaseOrderWithSpecificConfigurationRepository.save(orderEntity);
+        return result;
     }
 }

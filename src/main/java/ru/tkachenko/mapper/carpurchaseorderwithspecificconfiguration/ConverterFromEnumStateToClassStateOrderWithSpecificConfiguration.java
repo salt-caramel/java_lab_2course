@@ -1,10 +1,12 @@
 package ru.tkachenko.mapper.carpurchaseorderwithspecificconfiguration;
 
 import org.modelmapper.AbstractConverter;
+import org.springframework.stereotype.Component;
 import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates.*;
 import ru.tkachenko.dataaccess.entities.carpurchaseorderwithspecificconfiguration.OrderWithSpecificConfigurationStateEnum;
 import ru.tkachenko.mapper.MyMappingException;
 
+@Component
 public class ConverterFromEnumStateToClassStateOrderWithSpecificConfiguration extends AbstractConverter<OrderWithSpecificConfigurationStateEnum, OrderWithSpecificConfigurationState> {
     @Override
     protected OrderWithSpecificConfigurationState convert(OrderWithSpecificConfigurationStateEnum source) {

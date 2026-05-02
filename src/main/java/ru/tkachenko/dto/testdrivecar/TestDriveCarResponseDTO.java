@@ -1,14 +1,15 @@
 package ru.tkachenko.dto.testdrivecar;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import ru.tkachenko.dto.car.CarResponseDTO;
 
 import java.util.UUID;
 
-@Getter
+@Data
+@NoArgsConstructor
 public class TestDriveCarResponseDTO {
     private UUID id;
-    @Setter
     private CarResponseDTO carResponseDTO;
 }

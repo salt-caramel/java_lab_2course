@@ -6,6 +6,6 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @Entity(name="transmission")
-@DiscriminatorValue("transmission")
+@DiscriminatorValue("Transmission")
 public class TransmissionEntity extends DetailEntity {
 }
