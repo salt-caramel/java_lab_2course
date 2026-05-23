@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5433/storage_service_db
+    username: user
+    password: 123
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: admin
+    password: 123
+
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: storage_service_client
+      use-pkce-with-authorization-code-grant: true
+      scopes: openid,profile
+      additional-query-string-params:
+        prompt: login
+
+

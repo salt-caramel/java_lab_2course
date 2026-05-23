@@ -1,1 +1,3 @@
 rootProject.name = 'is-tech'
+include 'OrderService'
+include 'StorageService'

@@ -1,0 +1,8 @@
+package ru.tkachenko.businesslogic.domain.orders.assemblycarpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates;
+
+import ru.tkachenko.businesslogic.domain.orders.assemblycarpurchaseorderswithaspecificconfiguration.models.AssemblyOrderWithSpecificConfigurationCore;
+
+public interface AssemblyOrderWithSpecificConfigurationState {
+    boolean tryAssemble(AssemblyOrderWithSpecificConfigurationCore orderWithSpecificConfiguration);
+    boolean tryFail(AssemblyOrderWithSpecificConfigurationCore orderWithSpecificConfiguration);
+}

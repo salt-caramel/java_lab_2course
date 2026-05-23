@@ -1,0 +1,16 @@
+package ru.tkachenko.businesslogic.messaging.events.orders;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import ru.tkachenko.businesslogic.messaging.events.Event;
+
+import java.util.UUID;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+public class OrderWithSpecificConfigurationApprovedEvent extends Event {
+    private UUID sourceOrderId;
+    private OrderWithSpecificConfigurationEventType orderWithSpecificConfigurationEventType;
+}

@@ -1,21 +1,40 @@
 services:
-  postgres-app:
+  postgres-order-service:
     restart: unless-stopped
     image: postgres:16
-    container_name: app_db
+    container_name: order_service_db
     environment:
-      POSTGRES_DB: mydb
+      POSTGRES_DB: order_service_db
       POSTGRES_USER: user
       POSTGRES_PASSWORD: 123
     ports:
       - "5432:5432"
     volumes:
-      - "postgres_app:/var/lib/postgresql/data"
+      - "postgres-order_service:/var/lib/postgresql/data"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d mydb"]
+      test: ["CMD-SHELL", "pg_isready -U user -d order_service_db"]
       interval: 5s
       timeout: 5s
       retries: 20
+
+  postgres-storage-service:
+    restart: unless-stopped
+    image: postgres:16
+    container_name: storage_service_db
+    environment:
+      POSTGRES_DB: storage_service_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: 123
+    ports:
+      - "5433:5432"
+    volumes:
+      - "postgres-storage_service:/var/lib/postgresql/data"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d storage_service_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
 
   postgres-keycloak:
     restart: unless-stopped
@@ -26,7 +45,7 @@ services:
       POSTGRES_USER: keycloak_user
       POSTGRES_PASSWORD: k123
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - "postgres_keycloak:/var/lib/postgresql/data"
     healthcheck:
@@ -64,19 +83,40 @@ services:
       postgres-keycloak:
         condition: service_healthy
 
-  app:
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: rabbitmq
+    ports:
+      - 5672:5672
+      - 15672:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: 123
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    volumes:
+      - "rabbitmq_data:/var/lib/rabbitmq"
+
+
+  order-service-app:
     restart: unless-stopped
     build:
       context: ..
-      dockerfile: docker/Dockerfile
-    container_name: is-tech-app
+      dockerfile: OrderService/Dockerfile
+    container_name: order-service-app
     depends_on:
-      postgres-app:
+      postgres-order-service:
         condition: service_healthy
       keycloak:
         condition: service_started
+      rabbitmq:
+        condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-app:5432/mydb
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-order-service:5432/order_service_db
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: 123
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
@@ -88,7 +128,38 @@ services:
       - "5005:5005"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  storage-service-app:
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: StorageService/Dockerfile
+    container_name: storage-service-app
+    depends_on:
+      postgres-storage-service:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-storage-service:5432/storage_service_db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: 123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_LIQUIBASE_ENABLED: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/myrealm/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,address=*:5006,server=y,suspend=n"
+    ports:
+      - "8081:8080"
+      - "5006:5006"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+
 volumes:
-  postgres_app:
+  postgres-order_service:
+  postgres-storage_service:
   postgres_keycloak:
+  rabbitmq_data:
 
