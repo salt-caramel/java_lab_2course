@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ru.tkachenko.businesslogic.proto.generatedfiles";
+option java_outer_classname = "CarsInStockProto";
+
+package cars_in_stock;
+
+message GetCarWithIdRequest{
+  string id = 1;
+}
+
+message GetCarsWithPageableRequest{
+  int32 pageNumber = 1;
+  int32 pageSize = 2;
+}
+
+message Models{
+  repeated string model = 1;
+}
+
+message Detail{
+  string id = 1;
+  string variant = 2;
+  string price = 3;
+  string discriminator_value = 4;
+  map<string, Models> supportedModels = 5;
+}
+
+message ConfigurationResponse{
+  string id = 1;
+  repeated Detail details = 2;
+}
+
+message CarResponse{
+  string id = 1;
+  string price = 2;
+  string brand = 3;
+  string model = 4;
+  string bodywork = 5;
+  string fuelType = 6;
+  double enginePower = 7;
+  double engineCapacity = 8;
+  string gearShiftBox = 9;
+  string vehicleDrive = 10;
+  string color = 11;
+  ConfigurationResponse configuration = 12;
+}
+
+message CarsResponse{
+  repeated CarResponse cars = 1;
+}
+
+service CarInStockFromWarehouseService{
+  rpc GetCarById(GetCarWithIdRequest) returns (CarResponse){}
+  rpc GetCarsByPageable(GetCarsWithPageableRequest) returns (CarsResponse){}
+
+}
+
+
+

@@ -10,8 +10,11 @@ import ru.tkachenko.businesslogic.domain.EngineCapacity;
 import ru.tkachenko.businesslogic.domain.EnginePower;
 import ru.tkachenko.businesslogic.domain.Price;
 import ru.tkachenko.businesslogic.domain.car.entitites.CarInWarehouse;
+import ru.tkachenko.businesslogic.domain.configuration.entities.ConfigurationInWarehouse;
+import ru.tkachenko.businesslogic.domain.detail.entities.DetailInWarehouse;
 import ru.tkachenko.businesslogic.messaging.events.carsinstock.CarInStockDeleteEvent;
 import ru.tkachenko.businesslogic.messaging.events.carsinstock.CarInStockAddEvent;
+import ru.tkachenko.businesslogic.proto.generatedfiles.*;
 import ru.tkachenko.dataaccess.entities.carinstock.CarInStockInWarehouseEntity;
 import ru.tkachenko.dataaccess.entities.components.EngineCapacityEntity;
 import ru.tkachenko.dataaccess.entities.components.EnginePowerEntity;
@@ -19,7 +22,7 @@ import ru.tkachenko.dataaccess.entities.components.PriceEntity;
 import ru.tkachenko.dto.car.CarInWarehouseResponseDTO;
 import ru.tkachenko.mapper.configuration.ConfigurationInWarehouseMapper;
 
-import java.util.UUID;
+import java.util.*;
 
 @Component
 public class CarInWarehouseMapper {
@@ -117,5 +120,62 @@ public class CarInWarehouseMapper {
         return new CarInStockDeleteEvent(id);
     }
 
+    public CarResponse toGrpcResponse(CarInWarehouse car){
+
+        ConfigurationInWarehouse configuration = car.getBaseConfiguration();
+
+        Collection<DetailInWarehouse> detailsFromRequest = car.getBaseConfiguration().getDetails().values();
+
+        List<Detail> detailsToResponse = new ArrayList<>();
+
+        for (DetailInWarehouse detailFromRequest: detailsFromRequest){
+
+            Map<String, Models> supportedModels = new HashMap<>();
+
+            for ( String brand: detailFromRequest.getSupportedModels().keySet()){
+                Models models = Models.newBuilder()
+                        .addAllModel(detailFromRequest.getSupportedModels().get(brand))
+                        .build();
+                supportedModels.put(brand, models);
+            }
+
+            Detail detail = Detail.newBuilder()
+                    .setId(detailFromRequest.getId().toString())
+                    .setVariant(detailFromRequest.getVariant())
+                    .setPrice(detailFromRequest.getPrice().toString())
+                    .setDiscriminatorValue(car.getClass().getSimpleName())
+                    .putAllSupportedModels(supportedModels)
+                    .build();
+
+            detailsToResponse.add(detail);
+        }
+
+        ConfigurationResponse configurationResponse = ConfigurationResponse.newBuilder()
+                        .setId(configuration.getId().toString())
+                        .addAllDetails(detailsToResponse)
+                        .build();
+
+        CarResponse carResponse = CarResponse.newBuilder()
+                .setId(car.getId().toString())
+                .setPrice(car.getPrice().getValue().toString())
+                .setBrand(car.getBrand())
+                .setModel(car.getModel())
+                .setBodywork(car.getBodywork())
+                .setFuelType(car.getFuelType())
+                .setEnginePower(car.getEnginePower().getValue())
+                .setEngineCapacity(car.getEngineCapacity().getValue())
+                .setGearShiftBox(car.getGearShiftBox())
+                .setVehicleDrive(car.getVehicleDrive())
+                .setColor(car.getColor())
+                .setConfiguration(configurationResponse)
+                .build();
+
+        return carResponse;
+
+    }
+
+    public CarsResponse listToGrpcResponse(List<CarResponse> list){
+        return CarsResponse.newBuilder().addAllCars(list).build();
+    }
 
 }

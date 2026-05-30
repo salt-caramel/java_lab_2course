@@ -23,6 +23,12 @@ spring:
     username: admin
     password: 123
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/myrealm
+
 springdoc:
   swagger-ui:
     oauth:
@@ -31,5 +37,9 @@ springdoc:
       scopes: openid,profile
       additional-query-string-params:
         prompt: login
+
+grpc:
+  server:
+    port: 9090
 
 

@@ -13,6 +13,12 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/myrealm
+
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/db.changelog-master.yaml
@@ -31,3 +37,8 @@ springdoc:
       scopes: openid,profile
       additional-query-string-params:
         prompt: login
+
+grpc:
+  client:
+    storage-service:
+      address: static://storage-service-app:9090

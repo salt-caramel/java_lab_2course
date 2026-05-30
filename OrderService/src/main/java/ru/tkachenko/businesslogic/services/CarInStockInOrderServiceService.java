@@ -3,12 +3,24 @@ package ru.tkachenko.businesslogic.services;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.grpc.*;
+import io.grpc.stub.MetadataUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpServerErrorException;
+import ru.tkachenko.businesslogic.MyGrpcException;
 import ru.tkachenko.businesslogic.domain.EngineCapacity;
 import ru.tkachenko.businesslogic.domain.EnginePower;
 import ru.tkachenko.businesslogic.domain.Price;
@@ -18,10 +30,8 @@ import ru.tkachenko.businesslogic.messaging.MyMessageException;
 import ru.tkachenko.businesslogic.messaging.config.RabbitConfig;
 import ru.tkachenko.businesslogic.messaging.events.carsinstock.CarInStockAddEvent;
 import ru.tkachenko.businesslogic.messaging.events.carsinstock.CarInStockDeleteEvent;
-import ru.tkachenko.businesslogic.messaging.events.configurations.ConfigurationAddEvent;
-import ru.tkachenko.businesslogic.messaging.events.configurations.ConfigurationEditEvent;
-import ru.tkachenko.businesslogic.messaging.events.details.DetailDeleteEvent;
 import ru.tkachenko.businesslogic.messaging.services.EventConsumerService;
+import ru.tkachenko.businesslogic.proto.generatedfiles.*;
 import ru.tkachenko.dataaccess.EntityNotFoundException;
 import ru.tkachenko.dataaccess.entities.carinstock.CarInStockInOrderEntity;
 import ru.tkachenko.dataaccess.entities.configuration.ConfigurationInOrderEntity;
@@ -29,10 +39,14 @@ import ru.tkachenko.dataaccess.entities.event.ConsumeEventStatus;
 import ru.tkachenko.dataaccess.entities.event.EventEntity;
 import ru.tkachenko.dataaccess.repositories.carinstockrepositories.CarInStockInOrderJpaRepository;
 import ru.tkachenko.dataaccess.repositories.configuration.ConfigurationInOrderJpaRepository;
+import ru.tkachenko.dto.car.CarResponseInOrderDTO;
 import ru.tkachenko.mapper.car.CarInOrderMapper;
 import ru.tkachenko.mapper.configuration.ConfigurationInOrderMapper;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -48,19 +62,25 @@ public class CarInStockInOrderServiceService {
 
     final private ObjectMapper objectMapper;
 
+    final private ManagedChannel channel;
+    private CarInStockFromWarehouseServiceGrpc.CarInStockFromWarehouseServiceBlockingStub stub;
+
     @Autowired
     public CarInStockInOrderServiceService(CarInStockInOrderJpaRepository carInStockRepository,
                                            ConfigurationInOrderJpaRepository carConfigurationRepository,
                                            CarInOrderMapper carInOrderMapper,
                                            ConfigurationInOrderMapper configurationMapper,
                                            ObjectMapper objectMapper,
-                                           EventConsumerService eventConsumerService){
+                                           EventConsumerService eventConsumerService,
+                                           ManagedChannel channel){
         this.carInStockRepository = carInStockRepository;
         this.carConfigurationRepository = carConfigurationRepository;
         this.carInOrderMapper = carInOrderMapper;
         this.configurationMapper = configurationMapper;
         this.objectMapper = objectMapper;
         this.eventConsumerService = eventConsumerService;
+        this.channel = channel;
+
     }
 
     @RabbitListener(queues = RabbitConfig.CAR_IN_STOCK_QUEUE)
@@ -171,9 +191,102 @@ public class CarInStockInOrderServiceService {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
+    public CarResponseInOrderDTO viewCar(UUID carId) {
 
+        log.info("обработа запроса на поиск машины на сервие заказов по grpc с id {} началась", carId);
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        String jwtString = jwt.getTokenValue();
 
+        GetCarWithIdRequest request = GetCarWithIdRequest
+                .newBuilder()
+                .setId(carId.toString())
+                .build();
+
+        Metadata headers = new Metadata();
+        Metadata.Key<String> authorization = Metadata.Key.of("Authorization", Metadata.ASCII_STRING_MARSHALLER);
+        headers.put(authorization, "Bearer " + jwtString);
+
+        ClientInterceptor interceptor = MetadataUtils.newAttachHeadersInterceptor(headers);
+
+        stub = CarInStockFromWarehouseServiceGrpc.newBlockingStub(channel).withInterceptors(interceptor);
+
+        CarResponse response;
+
+        try {
+            response = stub.withDeadlineAfter(5, TimeUnit.SECONDS).getCarById(request);
+            log.info("запрос на поиск машины из сервиса заказов по grpc с id {} отправлен", carId);
+        } catch (StatusRuntimeException exception) {
+            log.error("запрос на поиск машины из сервиса заказов по grpc с id {} вернул ошибку" + exception.getMessage(), carId);
+            Status.Code code = exception.getStatus().getCode();
+            switch (code){
+                case Status.Code.UNAVAILABLE : throw new MyGrpcException("grpc storageService не доступен", Status.Code.UNAVAILABLE);
+                case Status.Code.DEADLINE_EXCEEDED : throw new MyGrpcException("отклик grpc storageService ожидается дольше 5ти секунд", Status.Code.DEADLINE_EXCEEDED);
+                case Status.Code.DATA_LOSS : throw new EntityNotFoundException("машины с требуемым id не найдено");
+                default : throw new MyGrpcException(exception.getMessage(), code);
+            }
+        }
+        catch (Exception exception){
+            log.error("запрос на поиск машины из сервиса заказов по grpc с id {} вернул ошибку" + exception.getMessage(), carId);
+            throw exception;
+        }
+
+        log.info("запрос на поиск машины из сервиса заказов по grpc с id {} обработан успешно", carId);
+        return carInOrderMapper.toResponse(response);
+
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
+    public Page<CarResponseInOrderDTO> viewCars(Pageable pageable) {
+
+        log.info("обработа запроса на предоставление машин в сервисе заказов по grpc началась");
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Jwt jwt = (Jwt) auth.getPrincipal();
+        String jwtString = jwt.getTokenValue();
+
+        GetCarsWithPageableRequest request = GetCarsWithPageableRequest
+                .newBuilder()
+                .setPageNumber(pageable.getPageNumber())
+                .setPageSize(pageable.getPageSize())
+                .build();
+
+        Metadata metadata = new Metadata();
+        Metadata.Key<String> authorization = Metadata.Key.of("Authorization", Metadata.ASCII_STRING_MARSHALLER);
+        metadata.put(authorization, "Bearer " + jwtString);
+
+        ClientInterceptor interceptor = MetadataUtils.newAttachHeadersInterceptor(metadata);
+
+        stub = CarInStockFromWarehouseServiceGrpc.newBlockingStub(channel).withInterceptors(interceptor);
+
+        CarsResponse grpcResponse;
+
+        try {
+            grpcResponse = stub.withDeadlineAfter(5, TimeUnit.SECONDS).getCarsByPageable(request);
+        } catch (StatusRuntimeException exception) {
+            log.error("запрос на предоставление машин в сервисе заказов по grpc вернул ошибку" + exception.getMessage());
+            Status.Code code = exception.getStatus().getCode();
+            switch (code){
+                case Status.Code.UNAVAILABLE : throw new MyGrpcException("grpc storageService не доступен", Status.Code.UNAVAILABLE);
+                case Status.Code.DEADLINE_EXCEEDED : throw new MyGrpcException("отклик grpc storageService ожидается дольше 5ти секунд", Status.Code.DEADLINE_EXCEEDED);
+                default : throw new MyGrpcException(exception.getMessage(), code);
+            }
+        }
+        catch (Exception exception){
+            log.error("запрос на предоставление машин в сервисе заказов по grpc вернул ошибку" + exception.getMessage());
+            throw exception;
+        }
+
+        List<CarResponse> carResponses = grpcResponse.getCarsList();
+        Page<CarResponse> pageResponse = new PageImpl<>(carResponses);
+
+        log.info("запрос на предоставление машин в сервисе заказов по grpc обработан успешно");
+
+        return pageResponse.map(carInOrderMapper::toResponse);
+
+    }
 
 
 }

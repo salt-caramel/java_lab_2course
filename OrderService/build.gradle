@@ -1,3 +1,13 @@
+
+plugins{
+    id "java"
+    id "idea"
+    id "org.springframework.boot" version "3.5.6"
+    id "io.spring.dependency-management" version "1.1.7"
+    id "com.google.protobuf" version "0.9.6"
+}
+
+
 group = "ru.tkachenko"
 version = "1.0-SNAPSHOT"
 
@@ -5,21 +15,6 @@ repositories {
     mavenCentral()
 }
 
-buildscript {
-    repositories {
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.5.6"
-        classpath "io.spring.gradle:dependency-management-plugin:1.1.7"
-    }
-}
-
-apply plugin: 'java'
-apply plugin: 'idea'
-apply plugin: 'org.springframework.boot'
-apply plugin: 'io.spring.dependency-management'
 
 configurations {
     integrationTestImplementation.extendsFrom testImplementation
@@ -33,7 +28,10 @@ sourceSets {
         compileClasspath += sourceSets.main.output + configurations.testRuntimeClasspath
         runtimeClasspath += output + compileClasspath
     }
+
 }
+
+def grpcVersion = '1.81.0'
 
 dependencies {
 
@@ -45,12 +43,18 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.0"
     implementation "org.springframework.boot:spring-boot-starter-amqp"
 
-
     runtimeOnly "org.postgresql:postgresql"
 
     implementation "org.modelmapper:modelmapper:3.2.6"
     implementation "org.hibernate.validator:hibernate-validator:8.0.1.Final"
     implementation "org.keycloak:keycloak-admin-client:26.0.9"
+
+    implementation "org.springframework.grpc:spring-grpc-client-spring-boot-starter:0.12.0"
+
+    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+    implementation "io.grpc:grpc-stub:${grpcVersion}"
+
+    runtimeOnly "io.grpc:grpc-netty-shaded:${grpcVersion}"
 
     compileOnly "org.projectlombok:lombok:1.18.42"
     annotationProcessor "org.projectlombok:lombok:1.18.42"
@@ -65,7 +69,11 @@ dependencies {
     testImplementation platform("org.testcontainers:testcontainers-bom:1.21.3")
     testImplementation "org.testcontainers:junit-jupiter"
     testImplementation "org.testcontainers:postgresql"
-    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation "org.testcontainers:rabbitmq"
+    testImplementation "org.springframework.security:spring-security-test"
+
+    testImplementation "io.grpc:grpc-testing:${grpcVersion}"
+    testImplementation "io.grpc:grpc-inprocess:${grpcVersion}"
 
     integrationTestImplementation "org.springframework.security:spring-security-test"
 
@@ -106,3 +114,21 @@ test {
         events 'passed', 'skipped', 'failed'
     }
 }
+
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:3.25.8"
+    }
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
+}
+

@@ -1,5 +1,7 @@
 package ru.tkachenko.dto.car;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import ru.tkachenko.dto.configuration.ConfigurationInOrderResponseDTO;
@@ -8,7 +10,9 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 
+@Builder
 @Data
+@AllArgsConstructor
 @NoArgsConstructor
 public class CarResponseInOrderDTO {
     private UUID id;

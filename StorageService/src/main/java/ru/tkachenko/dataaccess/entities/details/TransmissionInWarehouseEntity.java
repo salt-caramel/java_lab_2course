@@ -8,7 +8,7 @@ import org.hibernate.annotations.Where;
 
 @NoArgsConstructor
 @Entity(name="transmission")
-@DiscriminatorValue("Transmission")
+@DiscriminatorValue("TransmissionInWarehouseEntity")
 @Where(clause = "removed = false")
 @SQLDelete(sql = "UPDATE details SET removed = true WHERE id = ?")
 public class TransmissionInWarehouseEntity extends DetailInWarehouseEntity {

@@ -10,13 +10,21 @@ import ru.tkachenko.businesslogic.domain.EngineCapacity;
 import ru.tkachenko.businesslogic.domain.EnginePower;
 import ru.tkachenko.businesslogic.domain.Price;
 import ru.tkachenko.businesslogic.domain.car.entitites.CarInOrder;
+import ru.tkachenko.businesslogic.domain.detail.entities.DetailInOrder;
+import ru.tkachenko.businesslogic.proto.generatedfiles.CarResponse;
+import ru.tkachenko.businesslogic.proto.generatedfiles.ConfigurationResponse;
+import ru.tkachenko.businesslogic.proto.generatedfiles.Detail;
 import ru.tkachenko.dataaccess.entities.carinorder.CarInOrderInOrderEntity;
 import ru.tkachenko.dataaccess.entities.carinstock.CarInStockInOrderEntity;
 import ru.tkachenko.dataaccess.entities.components.EngineCapacityEntity;
 import ru.tkachenko.dataaccess.entities.components.EnginePowerEntity;
 import ru.tkachenko.dataaccess.entities.components.PriceEntity;
 import ru.tkachenko.dto.car.CarResponseInOrderDTO;
+import ru.tkachenko.dto.configuration.ConfigurationInOrderResponseDTO;
 import ru.tkachenko.mapper.configuration.ConfigurationInOrderMapper;
+
+import java.math.BigDecimal;
+import java.util.*;
 
 @Component
 public class CarInOrderMapper {
@@ -135,6 +143,44 @@ public class CarInOrderMapper {
 
     public CarResponseInOrderDTO toResponse(CarInOrder car){
         return carMapper.map(car, CarResponseInOrderDTO.class);
+    }
+
+    public CarResponseInOrderDTO toResponse(CarResponse carResponse){
+
+        ConfigurationResponse grpcConfigurationResponse = carResponse.getConfiguration();
+
+        Collection<Detail> grpcDetails = grpcConfigurationResponse.getDetailsList();
+
+        ArrayList<UUID> detailIds = new ArrayList<>();
+
+        for (Detail grpcDetail : grpcDetails){
+            detailIds.add(UUID.fromString(grpcDetail.getId()));
+        }
+
+        ConfigurationInOrderResponseDTO configurationInOrderResponseDTO = ConfigurationInOrderResponseDTO
+                .builder()
+                .id(UUID.fromString(grpcConfigurationResponse.getId()))
+                .isDefault(true)
+                .details(detailIds)
+                .build();
+
+        return CarResponseInOrderDTO
+                .builder()
+                .id(UUID.fromString(carResponse.getId()))
+                .price(new BigDecimal(carResponse.getPrice()))
+                .brand(carResponse.getBrand())
+                .model(carResponse.getModel())
+                .bodywork(carResponse.getBodywork())
+                .fuelType(carResponse.getFuelType())
+                .enginePower(carResponse.getEnginePower())
+                .engineCapacity(carResponse.getEngineCapacity())
+                .gearShiftBox(carResponse.getGearShiftBox())
+                .vehicleDrive(carResponse.getVehicleDrive())
+                .color(carResponse.getColor())
+                .baseConfigurationDto(configurationInOrderResponseDTO)
+                .configurationDto(configurationInOrderResponseDTO)
+                .build();
+
     }
 
 
