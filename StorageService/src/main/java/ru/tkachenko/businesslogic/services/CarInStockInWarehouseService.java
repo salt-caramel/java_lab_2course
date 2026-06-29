@@ -2,13 +2,13 @@ package ru.tkachenko.businesslogic.services;
 
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.tkachenko.businesslogic.DomainValidationException;
 import ru.tkachenko.businesslogic.IncompatibleComponentException;
 import ru.tkachenko.businesslogic.domain.EngineCapacity;
@@ -25,13 +25,11 @@ import ru.tkachenko.businesslogic.services.carfilters.models.FilterContext;
 import ru.tkachenko.dataaccess.EntityNotFoundException;
 import ru.tkachenko.dataaccess.entities.carinstock.CarInStockInWarehouseEntity;
 import ru.tkachenko.dataaccess.entities.configuration.ConfigurationInWarehouseEntity;
-import ru.tkachenko.dataaccess.entities.details.DetailInWarehouseEntity;
 import ru.tkachenko.dataaccess.entities.event.EventEntity;
 import ru.tkachenko.dataaccess.repositories.carinstockrepositories.CarInStockInWarehouseJpaRepository;
 import ru.tkachenko.dataaccess.repositories.configuration.ConfigurationInWarehouseJpaRepository;
 import ru.tkachenko.dto.car.CarInWarehouseRequestDTO;
 import ru.tkachenko.dto.car.CarInWarehouseResponseDTO;
-import ru.tkachenko.dto.detail.DetailInWarehouseResponseDTO;
 import ru.tkachenko.mapper.car.CarInWarehouseMapper;
 import ru.tkachenko.mapper.configuration.ConfigurationInWarehouseMapper;
 
@@ -64,7 +62,7 @@ public class CarInStockInWarehouseService {
         this.outboxEventService = outboxEventService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public CarInWarehouseResponseDTO viewCar(UUID carId){
         CarInStockInWarehouseEntity carEntity = carInStockRepository.findById(carId)
                 .orElseThrow(()->new EntityNotFoundException("нет машины с таким айди в наличии"));
@@ -72,13 +70,13 @@ public class CarInStockInWarehouseService {
         return carInWarehouseMapper.toResponse(car);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public Page<CarInWarehouseResponseDTO> viewCars(Pageable pageable){
         return carInStockRepository.findAll(pageable)
                 .map(carInWarehouseMapper::toDomain).map(carInWarehouseMapper::toResponse);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     public Page<CarInWarehouseResponseDTO> searchCars(FilterContext context, Pageable pageable){
 
         Specification<CarInStockInWarehouseEntity> specification = Specification.unrestricted();

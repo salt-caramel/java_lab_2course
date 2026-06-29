@@ -1,12 +1,12 @@
 --liquibase formatted sql
 
---changeset salt-caramel:2
+--changeset salt-caramel:3
 
 INSERT INTO details (id, detail_type, variant, price, supported_models, remains, reserve)
 VALUES
     ('cf4ebde9-6600-433a-a691-6206c1cfe500', 'WheelsInWarehouseEntity', '17 Standard', 0, '{"BMW":["320i"]}', 15, 0),
     ('75487321-c550-402a-b73d-66b45f81ed90', 'WheelsInWarehouseEntity', '19 M-Sport', 95000, '{"BMW":["320i", "330i", "M340i"]}', 15, 0),
-    ('f3ba861a-26dd-4416-a6de-bf586e8f790c', 'WheelsInWarehouseEntityls', '18 Aero', 45000, '{"BMW":["320i", "330i"]}', 15, 0),
+    ('f3ba861a-26dd-4416-a6de-bf586e8f790c', 'WheelsInWarehouseEntity', '18 Aero', 45000, '{"BMW":["320i", "330i"]}', 15, 0),
     ('efc4ba72-50d8-46d6-8ae1-2f042ce930b3', 'WheelsInWarehouseEntity', '17 Standard', 0, '{"BMW":["320i"]}', 15, 0),
     ('02557718-0445-48ce-8492-9c638b0d3078', 'TransmissionInWarehouseEntity', 'Автоматическая 8АТ', 0, '{"BMW":["320i", "330i"]}', 15, 0),
     ('9edf04cf-0120-4939-9396-5b8aa5cbe4fc','RudderInWarehouseEntity', 'Спортивный кожаный (Standard)', 0, '{"BMW":["320i", "330i"]}', 15, 0),

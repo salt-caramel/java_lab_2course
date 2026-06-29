@@ -42,9 +42,10 @@ public class OutboxEventService {
                     .subtype(subtype)
                     .payload(json)
                     .status(EventStatus.CREATED)
+                    .removed(false)
                     .build();
 
-            return eventRepository.save(eventEntity);
+            return eventRepository.saveAndFlush(eventEntity);
         } catch (JsonProcessingException e) {
             throw new MyMappingException("неудача преобразования события в json: "+e.getMessage());
         }

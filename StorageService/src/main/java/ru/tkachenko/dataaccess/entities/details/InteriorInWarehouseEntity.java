@@ -9,7 +9,7 @@ import org.hibernate.annotations.Where;
 
 @NoArgsConstructor
 @Entity(name="interior")
-@DiscriminatorValue("Interior")
+@DiscriminatorValue("InteriorInWarehouseEntity")
 @Where(clause = "removed = false")
 @SQLDelete(sql = "UPDATE details SET removed = true WHERE id = ?")
 public class InteriorInWarehouseEntity extends DetailInWarehouseEntity {}

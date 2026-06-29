@@ -8,4 +8,6 @@ import java.util.UUID;
 
 @Repository
 public interface CarPurchaseOrderInStockJpaRepository extends JpaRepository<AssemblyOrderCarInStockCoreEntity, UUID> {
+    boolean existsBySourceOrderId(UUID id);
+    AssemblyOrderCarInStockCoreEntity findBySourceOrderId(UUID sourceOrderId);
 }

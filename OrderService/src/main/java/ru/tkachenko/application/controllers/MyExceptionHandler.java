@@ -9,6 +9,7 @@ import ru.tkachenko.application.AuthorizationException;
 import ru.tkachenko.businesslogic.BadRequestException;
 import ru.tkachenko.businesslogic.DomainValidationException;
 import ru.tkachenko.businesslogic.IncompatibleComponentException;
+import ru.tkachenko.businesslogic.MyGrpcException;
 import ru.tkachenko.dataaccess.EntityNotFoundException;
 import ru.tkachenko.mapper.MyMappingException;
 
@@ -60,6 +61,13 @@ public class MyExceptionHandler {
     public ResponseEntity<ErrorMessage> AuthorizationExceptionHandler(AuthorizationException exception){
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
+                .body(new ErrorMessage(exception.getMessage()));
+    }
+
+    @ExceptionHandler(MyGrpcException.class)
+    public ResponseEntity<ErrorMessage> AuthorizationExceptionHandler(MyGrpcException exception){
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(new ErrorMessage(exception.getMessage()));
     }
 

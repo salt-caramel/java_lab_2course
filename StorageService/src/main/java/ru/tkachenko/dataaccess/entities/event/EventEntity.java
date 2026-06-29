@@ -15,7 +15,7 @@ import java.util.UUID;
 @Entity(name="events")
 @Table(name="events")
 @Getter
-@Builder
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 @Where(clause = "removed = false")

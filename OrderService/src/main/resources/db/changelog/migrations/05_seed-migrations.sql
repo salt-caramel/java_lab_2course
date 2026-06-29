@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset salt-caramel:2
+--changeset salt-caramel:5
 
 INSERT INTO details (id, detail_type, variant, price, supported_models)
 VALUES
