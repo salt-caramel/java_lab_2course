@@ -1,0 +1,46 @@
+<configuration>
+    <appender name="my-stdout" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>%-4r %5p %c{1} - %m - event.id=%X{event.id} %n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="other-stdout" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="ru.tkachenko.businesslogic.services.DetailInWarehouseService" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="ru.tkachenko.businesslogic.services.CarInStockInWarehouseService" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="ru.tkachenko.businesslogic.services.ConfigurationInWarehouseService" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="ru.tkachenko.businesslogic.services.AssemblyCarPurchaseOrderInStockService" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="ru.tkachenko.businesslogic.services.AssemblyCarPurchaseOrderWithSpecificConfigurationService" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="ru.tkachenko.businesslogic.messaging.services.EventScheduler" level="DEBUG" additivity="false">
+        <appender-ref ref="my-stdout" />
+    </logger>
+
+    <logger name="org.springframework.amqp" level="WARN"/>
+    <logger name="org.springframework.amqp.rabbit" level="WARN"/>
+    <logger name="com.rabbitmq" level="WARN"/>
+    <logger name="rabbitmq" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="other-stdout" />
+    </root>
+</configuration>

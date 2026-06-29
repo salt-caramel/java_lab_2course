@@ -1,0 +1,13 @@
+package ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.orderwithspecificconfigurationstates;
+
+import ru.tkachenko.businesslogic.domain.orders.carpurchaseorderswithaspecificconfiguration.models.CarPurchaseOrderWithSpecificConfigurationCoreInOrder;
+
+public interface OrderWithSpecificConfigurationState {
+    boolean tryApproveByWarehouse(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryAwaitPayment(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryPay(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryAwaitDelivery(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryReadyForIssue(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryComplete(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+    boolean tryCancel(CarPurchaseOrderWithSpecificConfigurationCoreInOrder orderWithSpecificConfiguration);
+}
